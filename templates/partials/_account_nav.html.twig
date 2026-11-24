@@ -1,0 +1,34 @@
+{# Side navigation of the member's pages. Expects "current": the route name of the page being shown. #}
+{% set links = [
+    {route: 'app_account', label: 'account.overview', icon: 'mdi:view-dashboard-outline'},
+    {route: 'account_listings', label: 'account.my_listings', icon: 'mdi:format-list-bulleted'},
+    {route: 'favorite_index', label: 'account.favorites', icon: 'mdi:heart-outline'},
+    {route: 'message_index', label: 'account.messages', icon: 'mdi:message-text-outline'},
+    {route: 'account_profile', label: 'account.profile', icon: 'mdi:account-edit-outline'},
+] %}
+{% if is_granted('ROLE_DEALER') %}
+    {% set links = links|merge([{route: 'account_pro', label: 'account.pro', icon: 'mdi:storefront-outline'}]) %}
+{% else %}
+    {# A member can create a professional space. #}
+    {% set links = links|merge([{route: 'account_pro_create', label: 'account.pro_create', icon: 'mdi:storefront-outline'}]) %}
+{% endif %}
+{# Moderators and administrators reach the back office from here. #}
+{% if is_granted('ROLE_MODERATOR') %}
+    {% set links = links|merge([{route: 'admin_dashboard', label: 'account.admin', icon: 'mdi:clipboard-check-outline'}]) %}
+{% endif %}
+
+<nav class="space-nav" aria-label="{{ 'account.nav_label'|trans }}">
+    <ul class="space-nav__list">
+        {% for link in links %}
+            <li>
+                <a class="space-nav__link" href="{{ path(link.route) }}"{{ link.route == current ? ' aria-current="page"' }}>
+                    {{ ux_icon(link.icon, {'aria-hidden': 'true'}) }}
+                    <span>{{ link.label|trans }}</span>
+                    {% if link.route == 'message_index' and unread_messages() > 0 %}
+                        <span class="space-nav__count" title="{{ 'messages.unread'|trans }}">{{ unread_messages() }}<span class="visually-hidden"> {{ 'messages.unread'|trans }}</span></span>
+                    {% endif %}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>

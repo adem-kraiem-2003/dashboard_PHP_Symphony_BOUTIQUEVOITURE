@@ -1,0 +1,15 @@
+{#
+    Messages left by the previous request (addFlash in a controller): "success" and "error".
+    Only read for signed-in members and for visitors who already have a session (the comparison):
+    reading them starts a session, which other visitors do not need.
+#}
+{% set flashes = app.flashes(['success', 'error']) %}
+{% if flashes.success|default([]) is not empty or flashes.error|default([]) is not empty %}
+    <div class="flashes">
+        {% for type, messages in flashes %}
+            {% for message in messages %}
+                <p class="flash flash--{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message }}</p>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}

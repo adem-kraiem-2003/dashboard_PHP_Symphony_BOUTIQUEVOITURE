@@ -1,0 +1,141 @@
+/*
+ * The comparison table: up to three vehicles side by side, the characteristics in rows.
+ * Loaded by assets/compare.js.
+ */
+
+.compare__scroll {
+    margin-top: 2rem;
+    overflow-x: auto;
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-card);
+    background: var(--av-graphite);
+}
+
+.compare-table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.compare-table th,
+.compare-table td {
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid var(--av-steel);
+    text-align: left;
+    vertical-align: top;
+}
+
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* The row titles stay visible when the table is scrolled sideways on a phone. */
+.compare-table tbody th[scope="row"],
+.compare-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: var(--z-shade);
+    width: 9.5rem;
+    background: var(--av-graphite);
+    color: var(--av-mist);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.compare-table__vehicle {
+    width: 16rem;
+    min-width: 14rem;
+    font-weight: 400;
+}
+
+.compare-table__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--av-radius-field);
+    object-fit: cover;
+}
+
+.compare-table__title {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-stretch: 110%;
+}
+
+.compare-table__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+}
+
+.compare-table__actions form {
+    margin: 0;
+}
+
+.compare-table__remove {
+    color: var(--av-mist);
+    font-weight: 500;
+}
+
+.compare-table__remove svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.compare-table__slot {
+    min-width: 12rem;
+    font-weight: 400;
+}
+
+.compare-table__add {
+    display: grid;
+    min-height: 11rem;
+    place-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px dashed var(--av-steel-strong);
+    border-radius: var(--av-radius-field);
+    color: var(--av-silver);
+    text-align: center;
+    text-transform: none;
+}
+
+.compare-table__add > svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--av-red);
+}
+
+.compare-table__add-title {
+    color: var(--av-paper);
+    font-weight: 600;
+}
+
+.compare-table__group th {
+    position: static;
+    padding-block: 0.6rem;
+    background: var(--av-ink);
+    color: var(--av-red-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.compare-table__price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+}

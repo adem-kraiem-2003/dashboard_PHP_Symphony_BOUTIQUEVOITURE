@@ -1,0 +1,183 @@
+{# One published listing: gallery, key figures, contact and description. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ listing.title }} | {{ 'site.name'|trans }}{% endblock %}
+
+{% block description %}{{ 'listing.meta'|trans({'%title%': listing.title, '%year%': listing.year, '%mileage%': listing.mileage|grouped, '%price%': listing.price|grouped, '%currency%': listing.currency, '%city%': listing.city}) }}{% endblock %}
+
+{% block head %}
+    {% if listing.mainImage %}<meta property="og:image" content="{{ absolute_url(asset('uploads/listings/' ~ listing.mainImage.filename)) }}">{% endif %}
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'catalogue']) }}{% endblock %}
+
+{% block main %}
+    <article class="section listing-detail">
+        <div class="section__inner">
+            <a class="text-link text-link--back" href="{{ path('listing_index') }}">
+                {{ ux_icon('mdi:arrow-left', {class: 'text-link__icon', 'aria-hidden': 'true'}) }}
+                {{ 'listing.back'|trans }}
+            </a>
+
+            <div class="listing-detail__layout">
+                <div class="gallery" data-gallery>
+                    {% if listing.mainImage %}
+                        <div class="gallery__main">
+                            <img data-gallery-main src="{{ asset('uploads/listings/' ~ listing.mainImage.filename) }}" alt="{{ listing.title }}" width="1280" height="800">
+                        </div>
+                        {% if listing.images|length > 1 %}
+                            <ul class="gallery__thumbs">
+                                {% for image in listing.images %}
+                                    <li>
+                                        <a class="gallery__thumb" href="{{ asset('uploads/listings/' ~ image.filename) }}" data-gallery-thumb{{ image.main ? ' aria-current="true"' }}>
+                                            <img src="{{ asset('uploads/listings/' ~ image.filename) }}" alt="{{ 'listing.photo'|trans({'%number%': loop.index}) }}" width="160" height="100" loading="lazy">
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <div class="listing-detail__summary">
+                    <span class="badge badge--inline">{{ listing.sellerType|trans }}</span>
+                    <h1 class="listing-detail__title">{{ listing.title }}</h1>
+                    <p class="price price--large">{{ listing.price|grouped }} <span class="price__currency">{{ listing.currency }}</span></p>
+                    <p class="listing-card__city">
+                        {{ ux_icon('mdi:map-marker-outline', {'aria-hidden': 'true'}) }}
+                        {{ listing.city }}{% if listing.region %}, {{ listing.region }}{% endif %}
+                    </p>
+
+                    <dl class="specs">
+                        <div><dt>{{ 'listing.specs.year'|trans }}</dt><dd>{{ listing.year }}</dd></div>
+                        <div><dt>{{ 'listing.specs.mileage'|trans }}</dt><dd>{{ listing.mileage|grouped }} km</dd></div>
+                        <div><dt>{{ 'listing.specs.fuel'|trans }}</dt><dd>{{ listing.fuelType|trans }}</dd></div>
+                        <div><dt>{{ 'listing.specs.transmission'|trans }}</dt><dd>{{ listing.transmission|trans }}</dd></div>
+                        <div><dt>{{ 'listing.specs.body'|trans }}</dt><dd>{{ listing.bodyType|trans }}</dd></div>
+                        <div><dt>{{ 'listing.specs.condition'|trans }}</dt><dd>{{ listing.condition|trans }}</dd></div>
+                        {% if listing.color %}<div><dt>{{ 'listing.specs.color'|trans }}</dt><dd>{% if color_swatch(listing.color) %}<span class="color-dot" style="--swatch: {{ color_swatch(listing.color) }}" aria-hidden="true"></span>{% endif %}{{ listing.color }}</dd></div>{% endif %}
+                        {% if listing.doors %}<div><dt>{{ 'listing.specs.doors'|trans }}</dt><dd>{{ listing.doors }}</dd></div>{% endif %}
+                        {% if listing.seats %}<div><dt>{{ 'listing.specs.seats'|trans }}</dt><dd>{{ listing.seats }}</dd></div>{% endif %}
+                        {% if listing.horsePower %}<div><dt>{{ 'listing.specs.horse_power'|trans }}</dt><dd>{{ listing.horsePower }} ch</dd></div>{% endif %}
+                        {% if listing.fiscalHorsePower %}<div><dt>{{ 'listing.specs.fiscal_horse_power'|trans }}</dt><dd>{{ listing.fiscalHorsePower }} CV</dd></div>{% endif %}
+                        {% if listing.engineDisplacement %}<div><dt>{{ 'listing.specs.engine_displacement'|trans }}</dt><dd>{{ listing.engineDisplacement|grouped }} cm³</dd></div>{% endif %}
+                    </dl>
+
+                    <div class="listing-detail__actions">
+                        {% if listing.contactPhone %}
+                            <a class="button" href="tel:{{ listing.contactPhone|replace({' ': ''}) }}">
+                                {{ ux_icon('mdi:phone-outline', {class: 'button__icon', 'aria-hidden': 'true'}) }}
+                                <span>{{ 'listing.call'|trans }}</span>
+                            </a>
+                        {% endif %}
+                        {% if not app.user %}
+                            <a class="button button--outline" href="{{ path('app_login') }}">{{ 'listing.message'|trans }}</a>
+                        {% elseif not listing.owner.isSameAs(app.user) %}
+                            <a class="button button--outline" href="#ecrire">{{ 'listing.message'|trans }}</a>
+                        {% endif %}
+                    </div>
+
+                    {# Writing to the seller: the form is below the buttons, for a signed-in member who is not the seller. #}
+                    {% if app.user and not listing.owner.isSameAs(app.user) %}
+                        <form class="contact-form" id="ecrire" method="post" action="{{ path('message_start', {id: listing.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                            <label class="field__label" for="contact-content">{{ 'messages.write_to_seller'|trans }}</label>
+                            <textarea class="input textarea" id="contact-content" name="content" rows="3" maxlength="2000" required
+                                      placeholder="{{ 'messages.placeholder'|trans }}"></textarea>
+                            <button type="submit" class="button button--small">
+                                {{ ux_icon('mdi:send', {class: 'button__icon', 'aria-hidden': 'true'}) }}
+                                <span>{{ 'messages.send'|trans }}</span>
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    {% set is_favorite = listing.id in favorite_ids() %}
+                    {% set in_compare = listing.id in compare_ids() %}
+                    <div class="listing-detail__actions listing-detail__actions--secondary">
+                        {% if app.user %}
+                            <form method="post" action="{{ path('favorite_toggle', {id: listing.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                <button type="submit" class="button button--outline button--small">
+                                    {{ ux_icon(is_favorite ? 'mdi:heart' : 'mdi:heart-outline', {class: 'button__icon', 'aria-hidden': 'true'}) }}
+                                    <span>{{ (is_favorite ? 'favorites.remove' : 'home.featured.favorite')|trans }}</span>
+                                </button>
+                            </form>
+                        {% else %}
+                            <a class="button button--outline button--small" href="{{ path('app_login') }}">
+                                {{ ux_icon('mdi:heart-outline', {class: 'button__icon', 'aria-hidden': 'true'}) }}
+                                <span>{{ 'home.featured.favorite'|trans }}</span>
+                            </a>
+                        {% endif %}
+                        <form method="post" action="{{ path(in_compare ? 'compare_remove' : 'compare_add', {id: listing.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                            <button type="submit" class="button button--outline button--small">
+                                {{ ux_icon('mdi:compare-horizontal', {class: 'button__icon', 'aria-hidden': 'true'}) }}
+                                <span>{{ (in_compare ? 'compare.remove_from' : 'compare.add_to')|trans }}</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <p class="listing-detail__meta">
+                        {{ 'listing.published_on'|trans({'%date%': listing.publishedAt|date('d/m/Y')}) }}
+                        • {{ 'listing.views'|trans({'%count%': listing.viewCount}) }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="listing-detail__more">
+                <section class="listing-detail__description" aria-labelledby="description-title">
+                    <h2 class="listing-detail__subtitle" id="description-title">{{ 'listing.description'|trans }}</h2>
+                    <p>{{ listing.description|nl2br }}</p>
+                </section>
+
+                <section class="seller-box" aria-labelledby="seller-title">
+                    <h2 class="listing-detail__subtitle" id="seller-title">{{ 'listing.seller'|trans }}</h2>
+                    {% set dealer = listing.owner.dealerProfile %}
+                    {% if dealer %}
+                        <p class="seller-box__name">{{ dealer.companyName }}</p>
+                        <p class="seller-box__line">{{ dealer.city }}</p>
+                        {% if dealer.verified %}<p class="seller-box__line">{{ 'listing.verified_dealer'|trans }}</p>{% endif %}
+                    {% else %}
+                        <p class="seller-box__name">{{ listing.owner.firstName }}</p>
+                        <p class="seller-box__line">{{ listing.sellerType|trans }}</p>
+                    {% endif %}
+
+                    {# Reporting a listing: only for signed-in members (a report has an author). #}
+                    {% if not app.user %}
+                        <p class="report"><a class="report__summary" href="{{ path('app_login') }}">
+                            {{ ux_icon('mdi:flag-outline', {'aria-hidden': 'true'}) }}
+                            {{ 'report.login_needed'|trans }}
+                        </a></p>
+                    {% else %}
+                    <details class="report">
+                        <summary class="report__summary">
+                            {{ ux_icon('mdi:flag-outline', {'aria-hidden': 'true'}) }}
+                            {{ 'report.open'|trans }}
+                        </summary>
+                        <form class="report__form" method="post" action="{{ path('listing_report', {id: listing.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                            <div class="field">
+                                <label class="field__label" for="report-reason">{{ 'report.reason'|trans }}</label>
+                                <div class="select">
+                                    <select id="report-reason" name="reason" required>
+                                        <option value="">{{ 'report.reason_choose'|trans }}</option>
+                                        {% for reason in report_reasons %}
+                                            <option value="{{ reason.value }}">{{ reason|trans }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    {{ ux_icon('mdi:chevron-down', {class: 'select__icon', 'aria-hidden': 'true'}) }}
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field__label" for="report-details">{{ 'report.details'|trans }}</label>
+                                <textarea class="input textarea" id="report-details" name="details" rows="3" maxlength="2000"></textarea>
+                            </div>
+                            <button type="submit" class="button button--outline button--small">{{ 'report.submit'|trans }}</button>
+                        </form>
+                    </details>
+                    {% endif %}
+                </section>
+            </div>
+        </div>
+    </article>
+{% endblock %}

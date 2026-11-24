@@ -1,0 +1,58 @@
+{# Profile: personal information, password and deactivating the account (three Symfony forms). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'profile.title'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
+
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_account_nav.html.twig', {current: 'account_profile'}) }}
+
+            <div class="space__content">
+                <p class="eyebrow">{{ 'account.eyebrow'|trans }}</p>
+                <h1 class="section-heading__title">{{ 'profile.heading'|trans }}</h1>
+                <p class="section-heading__intro">{{ 'profile.intro'|trans }}</p>
+
+                <div class="panel-stack">
+                    {{ form_start(profile_form, {attr: {class: 'panel'}}) }}
+                        <h2 class="panel__title">{{ 'profile.personal'|trans }}</h2>
+                        <div class="form-grid">
+                            {{ form_row(profile_form.firstName) }}
+                            {{ form_row(profile_form.lastName) }}
+                            {{ form_row(profile_form.email) }}
+                            {{ form_row(profile_form.phone) }}
+                        </div>
+                        <div class="panel__actions">{{ form_widget(profile_form.save) }}</div>
+                    {{ form_end(profile_form) }}
+
+                    {{ form_start(password_form, {attr: {class: 'panel'}}) }}
+                        <h2 class="panel__title">{{ 'profile.password'|trans }}</h2>
+                        <div class="form-grid">
+                            <div class="form-grid__wide">{{ form_row(password_form.currentPassword) }}</div>
+                            {{ form_row(password_form.newPassword.first) }}
+                            {{ form_row(password_form.newPassword.second) }}
+                        </div>
+                        {{ form_errors(password_form.newPassword) }}
+                        <div class="panel__actions">{{ form_widget(password_form.save) }}</div>
+                    {{ form_end(password_form) }}
+
+                    {{ form_start(deactivate_form, {attr: {class: 'panel panel--danger'}}) }}
+                        <h2 class="panel__title">{{ 'profile.danger'|trans }}</h2>
+                        <p class="panel__text">{{ 'profile.danger_text'|trans }}</p>
+                        {% if deactivate_form.vars.errors|length > 0 %}
+                            <div class="alert" role="alert">{{ form_errors(deactivate_form) }}</div>
+                        {% endif %}
+                        <div class="form-grid">{{ form_row(deactivate_form.password) }}</div>
+                        <div class="panel__actions">{{ form_widget(deactivate_form.deactivate) }}</div>
+                    {{ form_end(deactivate_form) }}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

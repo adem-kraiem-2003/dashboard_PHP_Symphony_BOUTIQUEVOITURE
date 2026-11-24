@@ -1,0 +1,67 @@
+{#
+    Scroll-driven hero. The section is pinned while the visitor scrolls; assets/home/hero.js draws
+    the matching frame of the film on the canvas and reveals the texts at the storyboard cues
+    (docs/STORYBOARD_PROMPTS.md, section 7). The headline and the search are on screen from the first
+    image (an opening title card), step aside for the three kinetic words, and come back with the
+    final shot. Without JavaScript, or with reduced motion, it shows
+    the final shot as a still image with every text visible.
+#}
+{% set poster = hero.poster %}
+{% set hero_style = [] %}
+{% if hero.startFrame %}
+    {% set hero_style = hero_style|merge(["--hero-start: url('" ~ asset(hero.startFrame) ~ "')"]) %}
+{% endif %}
+{% if poster.webp and poster.jpeg %}
+    {% set hero_style = hero_style|merge(["--hero-poster: image-set(url('" ~ asset(poster.webp) ~ "') type('image/webp'), url('" ~ asset(poster.jpeg) ~ "') type('image/jpeg'))"]) %}
+{% elseif poster.jpeg %}
+    {% set hero_style = hero_style|merge(["--hero-poster: url('" ~ asset(poster.jpeg) ~ "')"]) %}
+{% endif %}
+{% set steps = ['intro', 'discover', 'compare', 'choose', 'find'] %}
+
+<section class="hero{{ hero.hasFrames ? '' : ' is-static' }}"
+         data-hero
+         {% if hero.hasFrames %}
+             data-frame-count="{{ hero.frameCount }}"
+             data-frame-url="{{ asset(hero.frameUrlTemplate) }}"
+         {% endif %}
+         aria-label="{{ 'home.hero.label'|trans }}"
+         {% if hero_style is not empty %}style="{{ hero_style|join('; ') }}"{% endif %}>
+
+    <div class="hero__media" data-hero-media>
+        <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="hero__shade" aria-hidden="true"></div>
+
+    {# Step markers: they show where the visitor is in the film and jump to each step. #}
+    <ol class="hero__steps" aria-label="{{ 'home.hero.steps_label'|trans }}">
+        {% for step in steps %}
+            <li>
+                <button type="button" class="hero__step" data-hero-step="{{ loop.index0 }}">
+                    <span class="hero__step-label">{{ ('home.hero.steps.' ~ step)|trans }}</span>
+                </button>
+            </li>
+        {% endfor %}
+    </ol>
+
+    <p class="hero__words" aria-hidden="true">
+        {%- for word in ('home.hero.words'|trans)|split('|') -%}
+            <span class="hero__word"><span class="hero__word-inner" data-hero-word>{{ word }}</span></span>
+        {%- endfor -%}
+    </p>
+
+    <div class="hero__bottom">
+        <div class="hero__content">
+            <p class="hero__eyebrow" data-hero-detail>{{ 'home.hero.eyebrow'|trans }}</p>
+            <h1 class="hero__title">
+                {%- for word in ('home.hero.title'|trans)|split(' ') -%}
+                    <span class="mask"><span data-hero-title-word>{{ word }}</span></span>{{ not loop.last ? ' ' }}
+                {%- endfor -%}
+            </h1>
+            <p class="hero__lede" data-hero-detail>{{ 'home.hero.lede'|trans }}</p>
+        </div>
+
+        {{ include('home/_search.html.twig') }}
+    </div>
+
+    <div class="hero__progress" aria-hidden="true"><span class="hero__progress-bar" data-hero-progress></span></div>
+</section>

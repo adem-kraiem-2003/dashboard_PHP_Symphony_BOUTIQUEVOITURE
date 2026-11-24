@@ -1,0 +1,148 @@
+{# Side-by-side comparison of up to three listings, chosen by the visitor (kept in the session). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'compare.title'|trans }}{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'compare']) }}{% endblock %}
+
+{% block main %}
+    <section class="section compare">
+        <div class="section__inner">
+            <p class="eyebrow">{{ 'compare.eyebrow'|trans }}</p>
+            <h1 class="section-heading__title">{{ 'compare.heading'|trans }}</h1>
+            <p class="section-heading__intro">{{ 'compare.intro'|trans }}</p>
+
+            {% if listings is empty %}
+                <div class="empty-state">
+                    <h2 class="empty-state__title">{{ 'compare.empty_title'|trans }}</h2>
+                    <p>{{ 'compare.empty_text'|trans }}</p>
+                    <a class="button" href="{{ path('listing_index') }}">{{ 'favorites.empty_cta'|trans }}</a>
+                </div>
+            {% else %}
+                {% set free = listings|length < max %}
+                {# One column for the names of the rows, one per listing, one for the free place when there is room. #}
+                {% set columns = listings|length + 1 + (free ? 1 : 0) %}
+                <div class="compare__scroll">
+                    <table class="compare-table" aria-label="{{ 'compare.table_label'|trans }}">
+                        <thead>
+                            <tr>
+                                <th scope="col"><span class="visually-hidden">{{ 'compare.characteristic'|trans }}</span></th>
+                                {% for listing in listings %}
+                                    <th scope="col" class="compare-table__vehicle">
+                                        {% if listing.mainImage %}
+                                            <img class="compare-table__photo" src="{{ asset('uploads/listings/' ~ listing.mainImage.filename) }}" alt="" width="480" height="300" loading="lazy">
+                                        {% endif %}
+                                        <span class="compare-table__title">{{ listing.title }}</span>
+                                        <span class="compare-table__actions">
+                                            <a class="text-link" href="{{ path('listing_show', {id: listing.id, slug: listing.slug}) }}">{{ 'compare.view'|trans }}</a>
+                                            <form method="post" action="{{ path('compare_remove', {id: listing.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                                <button type="submit" class="link-button compare-table__remove">
+                                                    {{ ux_icon('mdi:close', {'aria-hidden': 'true'}) }}
+                                                    {{ 'compare.remove'|trans }}
+                                                </button>
+                                            </form>
+                                        </span>
+                                    </th>
+                                {% endfor %}
+                                {% if free %}
+                                    <th scope="col" class="compare-table__slot">
+                                        <span class="compare-table__add">
+                                            {{ ux_icon('mdi:plus', {'aria-hidden': 'true'}) }}
+                                            <span class="compare-table__add-title">{{ 'compare.add_slot'|trans }}</span>
+                                            <a class="text-link" href="{{ path('listing_index') }}">{{ 'compare.add_help'|trans }}</a>
+                                        </span>
+                                    </th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="compare-table__group"><th scope="colgroup" colspan="{{ columns }}">{{ 'compare.group.price'|trans }}</th></tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.price'|trans }}</th>
+                                {% for listing in listings %}<td class="compare-table__price">{{ listing.price|grouped }} {{ listing.currency }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.year'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.year }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.mileage'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.mileage|grouped }} km</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.condition'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.condition|trans }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+
+                            <tr class="compare-table__group"><th scope="colgroup" colspan="{{ columns }}">{{ 'compare.group.engine'|trans }}</th></tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.fuel'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.fuelType|trans }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.transmission'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.transmission|trans }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.horse_power'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.horsePower ? listing.horsePower ~ ' ch' : '-' }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.fiscal_horse_power'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.fiscalHorsePower ? listing.fiscalHorsePower ~ ' CV' : '-' }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.engine_displacement'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.engineDisplacement ? listing.engineDisplacement|grouped ~ ' cm³' : '-' }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+
+                            <tr class="compare-table__group"><th scope="colgroup" colspan="{{ columns }}">{{ 'compare.group.body'|trans }}</th></tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.body'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.bodyType|trans }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.color'|trans }}</th>
+                                {% for listing in listings %}<td>{% if color_swatch(listing.color) %}<span class="color-dot" style="--swatch: {{ color_swatch(listing.color) }}" aria-hidden="true"></span>{% endif %}{{ listing.color ?: '-' }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.doors'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.doors ?: '-' }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.seats'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.seats ?: '-' }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+
+                            <tr class="compare-table__group"><th scope="colgroup" colspan="{{ columns }}">{{ 'compare.group.seller'|trans }}</th></tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.seller'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.sellerType|trans }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'compare.row.city'|trans }}</th>
+                                {% for listing in listings %}<td>{{ listing.city }}</td>{% endfor %}
+                                {% if free %}<td></td>{% endif %}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

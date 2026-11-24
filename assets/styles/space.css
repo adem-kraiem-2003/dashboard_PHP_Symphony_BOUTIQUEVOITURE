@@ -1,0 +1,691 @@
+/*
+ * The member's space (overview, listings, favourites, messages, profile, dealer dashboard) and the
+ * back office: side navigation, panels, figures, lists, tables, status pills.
+ * Loaded by assets/space.js, after listings.css (grid and cards of the favourites page).
+ */
+
+/* ================================================================ Layout */
+
+.space {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+/* minmax(0, 1fr): the scrolling navigation row must not widen the single column on phones. */
+.space__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .space__layout {
+        grid-template-columns: 14rem minmax(0, 1fr);
+        gap: 3rem;
+        align-items: start;
+    }
+}
+
+/* The content column may be narrower than its widest child (tables, grids): it must not widen the page. */
+.space__content {
+    min-width: 0;
+}
+
+.space__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+    .space__columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------------------------------------------------------------- Side navigation */
+
+/* Phones: a row of tabs that scrolls sideways (the scrollbar is hidden, the cut-off tab shows there is more). */
+.space-nav__list {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+}
+
+.space-nav__list::-webkit-scrollbar {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .space-nav {
+        position: sticky;
+        top: calc(var(--av-header-h) + 1.5rem);
+    }
+
+    .space-nav__list {
+        flex-direction: column;
+        gap: 0.25rem;
+        overflow: visible;
+    }
+}
+
+.space-nav__link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--av-silver);
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-stretch: 105%;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+        background-color 0.25s var(--av-ease-out),
+        color 0.25s var(--av-ease-out);
+}
+
+.space-nav__count {
+    min-width: 1.4rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--av-red);
+    color: var(--av-paper);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4rem;
+    text-align: center;
+}
+
+.space-nav__link svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: none;
+}
+
+.space-nav__link:hover {
+    background: var(--av-graphite);
+    color: var(--av-paper);
+}
+
+.space-nav__link[aria-current="page"] {
+    border-color: var(--av-steel-strong);
+    background: var(--av-graphite);
+    color: var(--av-paper);
+}
+
+.space-nav__link[aria-current="page"] svg {
+    color: var(--av-red);
+}
+
+/* ================================================================ Panels and figures */
+
+.panel-stack {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.panel {
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-card);
+    background: var(--av-graphite);
+}
+
+.panel--danger {
+    border-color: rgb(212 35 47 / 0.45);
+}
+
+.panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.panel__title {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-stretch: 112%;
+}
+
+.panel__head .panel__title {
+    margin-bottom: 0;
+}
+
+.panel__text {
+    margin-bottom: 1rem;
+    color: var(--av-silver);
+}
+
+.panel__actions {
+    margin-top: 1.5rem;
+}
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+    .kpis {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.kpi {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-card);
+    background: var(--av-graphite);
+}
+
+.kpi__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--av-red);
+}
+
+.kpi__value {
+    margin-top: 0.6rem;
+    font-size: 2rem;
+    font-weight: 700;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.kpi__label {
+    margin-top: 0.2rem;
+    color: var(--av-mist);
+    font-size: 0.85rem;
+}
+
+.kpi__label a {
+    text-decoration: none;
+}
+
+.kpi__label a:hover {
+    color: var(--av-paper);
+    text-decoration: underline;
+}
+
+.mini-list__item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--av-steel);
+}
+
+.mini-list__photo {
+    width: 4.5rem;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    flex: none;
+    border-radius: var(--av-radius-field);
+    object-fit: cover;
+}
+
+.mini-list__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.mini-list__title {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mini-list__meta {
+    color: var(--av-mist);
+    font-size: 0.85rem;
+}
+
+.checklist__item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--av-steel);
+}
+
+.checklist__item svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+}
+
+.checklist__item > span:nth-of-type(1) {
+    flex: 1;
+}
+
+.checklist__item--done svg {
+    color: #8fdc9f;
+}
+
+.checklist__item--todo svg {
+    color: #f1c76b;
+}
+
+.checklist__state {
+    color: var(--av-mist);
+    font-size: 0.8rem;
+}
+
+/* ================================================================ Status pills */
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--av-steel-strong);
+    border-radius: 999px;
+    background: rgb(143 147 155 / 0.12);
+    color: var(--av-silver);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status--published,
+.status--resolved {
+    border-color: rgb(143 220 159 / 0.35);
+    background: rgb(143 220 159 / 0.1);
+    color: #8fdc9f;
+}
+
+.status--pending,
+.status--in_review {
+    border-color: rgb(241 199 107 / 0.35);
+    background: rgb(241 199 107 / 0.1);
+    color: #f1c76b;
+}
+
+.status--rejected,
+.status--suspended,
+.status--open {
+    border-color: rgb(255 138 143 / 0.4);
+    background: rgb(212 35 47 / 0.12);
+    color: #ff8a8f;
+}
+
+.status--sold {
+    border-color: rgb(157 184 255 / 0.35);
+    background: rgb(157 184 255 / 0.1);
+    color: #9db8ff;
+}
+
+/* ================================================================ Filter chips */
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+}
+
+.chip {
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--av-steel);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--av-silver);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition:
+        border-color 0.25s var(--av-ease-out),
+        color 0.25s var(--av-ease-out);
+}
+
+a.chip {
+    text-decoration: none;
+}
+
+.chip:hover {
+    border-color: var(--av-silver);
+    color: var(--av-paper);
+}
+
+.chip.is-current {
+    border-color: var(--av-red);
+    background: var(--av-red-tint);
+    color: var(--av-paper);
+}
+
+/* ================================================================ Rows of listings */
+
+.item-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.item {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-card);
+    background: var(--av-graphite);
+}
+
+@media (min-width: 768px) {
+    .item {
+        grid-template-columns: 11rem minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 1.5rem;
+    }
+}
+
+.item__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--av-radius-field);
+    object-fit: cover;
+}
+
+/* A listing without photo keeps the space of one. */
+.item__photo--empty {
+    display: block;
+    background: var(--av-steel);
+}
+
+.item__action {
+    margin: 0;
+}
+
+.item__status {
+    margin-bottom: 0.5rem;
+}
+
+.item__title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-stretch: 110%;
+}
+
+.item__meta {
+    margin-top: 0.2rem;
+    color: var(--av-mist);
+    font-size: 0.88rem;
+}
+
+.item__note {
+    margin-top: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border-left: 3px solid var(--av-red);
+    border-radius: 0 var(--av-radius-field) var(--av-radius-field) 0;
+    background: var(--av-red-tint);
+    color: var(--av-silver);
+    font-size: 0.9rem;
+}
+
+.item__note strong {
+    display: block;
+    color: var(--av-paper);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.item__side {
+    display: grid;
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .item__side {
+        justify-items: end;
+        text-align: right;
+    }
+}
+
+.item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .item__side .item__actions {
+        justify-content: flex-end;
+    }
+}
+
+.item--review .price {
+    margin-top: 0.6rem;
+}
+
+.reject {
+    margin-top: 0.9rem;
+}
+
+.reject summary {
+    display: inline-flex;
+    cursor: pointer;
+    list-style: none;
+}
+
+.reject summary::-webkit-details-marker {
+    display: none;
+}
+
+.reject__form {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 30rem;
+    margin-top: 0.75rem;
+    justify-items: start;
+}
+
+.reject__form .input {
+    width: 100%;
+}
+
+/* The favourites grid sits beside the side navigation: two columns until the page is wide. */
+@media (min-width: 1100px) {
+    .listing-grid--space {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1360px) {
+    .listing-grid--space {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* ================================================================ Tables (back office) */
+
+.table-wrap {
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-card);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--av-graphite);
+    font-size: 0.92rem;
+}
+
+.data-table th,
+.data-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--av-steel);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.data-table thead th {
+    color: var(--av-mist);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.inline-icon {
+    display: inline-block;
+    width: 1.1rem;
+    height: 1.1rem;
+    vertical-align: -0.2em;
+    color: var(--av-red);
+}
+
+.mini-list__count {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.mini-list__main:is(a) {
+    text-decoration: none;
+}
+
+/* A form whose fields sit side by side: a search, "add a brand". */
+.inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1rem;
+    margin-top: 1.5rem;
+}
+
+.inline-form .field {
+    flex: 1;
+    min-width: 12rem;
+}
+
+.model-list {
+    display: grid;
+    gap: 0;
+    margin-bottom: 0.5rem;
+}
+
+.model-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--av-steel);
+}
+
+.model-list__name {
+    flex: 1;
+    min-width: 8rem;
+    font-weight: 500;
+}
+
+/* A smaller line under a cell: the details of a report, who handled it. */
+.data-table__note {
+    color: var(--av-mist);
+    font-size: 0.8rem;
+}
+
+.item__description {
+    max-width: 65ch;
+    margin-top: 0.5rem;
+    color: var(--av-silver);
+    font-size: 0.9rem;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Phones: each row becomes a card, every cell announcing its column (data-label). */
+@media (max-width: 767px) {
+    .data-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .data-table,
+    .data-table tbody,
+    .data-table tr,
+    .data-table td {
+        display: block;
+    }
+
+    .data-table tr {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--av-steel-strong);
+    }
+
+    .data-table td {
+        display: grid;
+        grid-template-columns: 7.5rem minmax(0, 1fr);
+        gap: 0.75rem;
+        padding: 0.45rem 1rem;
+        border-bottom: 0;
+        /* A long e-mail address wraps inside its card instead of leaving it. */
+        overflow-wrap: anywhere;
+    }
+
+    .data-table td::before {
+        content: attr(data-label);
+        color: var(--av-mist);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+}
+
+/* The role of an account: a select and its button, side by side in the "Actions" cell of the users table. */
+.role-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.role-form .input {
+    width: auto;
+    max-width: 100%;
+    min-height: 2.25rem;
+    padding-block: 0.25rem;
+    font-size: 0.85rem;
+}
+
+/* The logo of the dealer in the profile form: the current one next to its "remove" box. */
+.logo-current {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.logo-current img {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 999px;
+    background: var(--av-paper);
+    object-fit: contain;
+    padding: 0.25rem;
+}

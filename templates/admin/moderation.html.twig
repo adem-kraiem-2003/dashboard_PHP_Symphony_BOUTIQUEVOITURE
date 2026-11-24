@@ -1,0 +1,76 @@
+{# Moderation queue: listings waiting to be published or refused. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'admin.moderation_title'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
+
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_admin_nav.html.twig', {current: 'admin_moderation'}) }}
+
+            <div class="space__content">
+                <p class="eyebrow">{{ 'admin.eyebrow'|trans }}</p>
+                <h1 class="section-heading__title">{{ 'admin.moderation'|trans }}</h1>
+                <p class="section-heading__intro" aria-live="polite">
+                    {{ 'admin.moderation_intro'|trans }} {{ 'admin.queue_count'|trans({'%count%': pending|length}) }}
+                </p>
+
+                {% if pending is empty %}
+                    <div class="empty-state">
+                        <h2 class="empty-state__title">{{ 'admin.queue_empty_title'|trans }}</h2>
+                        <p>{{ 'admin.queue_empty_text'|trans }}</p>
+                    </div>
+                {% else %}
+                    <ul class="item-list">
+                        {% for listing in pending %}
+                            <li class="item item--review">
+                                {% if listing.mainImage %}
+                                    <img class="item__photo" src="{{ asset('uploads/listings/' ~ listing.mainImage.filename) }}" alt="" width="240" height="150" loading="lazy">
+                                {% else %}
+                                    <span class="item__photo item__photo--empty" aria-hidden="true"></span>
+                                {% endif %}
+
+                                <div class="item__main">
+                                    <h2 class="item__title">{{ listing.title }}</h2>
+                                    <p class="item__meta">
+                                        {{ listing.year }} • {{ listing.mileage|grouped }} km • {{ listing.fuelType|trans }} • {{ listing.transmission|trans }} • {{ listing.city }}
+                                    </p>
+                                    <p class="item__meta">
+                                        {{ 'admin.seller'|trans }} : {{ listing.owner.dealerProfile ? listing.owner.dealerProfile.companyName : listing.owner.fullName }} ({{ listing.sellerType|trans }})
+                                        • {{ 'admin.submitted'|trans({'%date%': listing.submittedAt|date('d/m/Y H:i')}) }}
+                                    </p>
+                                    <p class="item__meta">{{ 'admin.photos_count'|trans({'%count%': listing.images|length}) }}</p>
+                                    <p class="price">{{ listing.price|grouped }} <span class="price__currency">{{ listing.currency }}</span></p>
+                                    <p class="item__description">{{ listing.description|length > 240 ? listing.description|slice(0, 240) ~ '…' : listing.description }}</p>
+
+                                    <details class="reject">
+                                        <summary class="button button--outline button--small">{{ 'admin.reject'|trans }}</summary>
+                                        <form class="reject__form" method="post" action="{{ path('admin_listing_reject', {id: listing.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                            <label class="field__label" for="reject-reason-{{ listing.id }}">{{ 'admin.reject_reason'|trans }}</label>
+                                            <textarea class="input textarea" id="reject-reason-{{ listing.id }}" name="reason" rows="3" maxlength="1000"
+                                                      placeholder="{{ 'admin.reject_placeholder'|trans }}" required></textarea>
+                                            <button type="submit" class="button button--small">{{ 'admin.reject_confirm'|trans }}</button>
+                                        </form>
+                                    </details>
+                                </div>
+
+                                <div class="item__side">
+                                    <div class="item__actions">
+                                        {{ include('partials/_post_button.html.twig', {id: listing.id, route: 'admin_listing_approve', label: 'admin.approve', primary: true}) }}
+                                    </div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

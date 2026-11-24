@@ -1,0 +1,52 @@
+{# Sign-in page. The form posts to its own address: Symfony's form_login checks the password. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'auth.login.title'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block main %}
+    <section class="auth-page">
+        <div class="auth-card">
+            <p class="eyebrow">{{ 'auth.login.eyebrow'|trans }}</p>
+            <h1 class="auth-card__title">{{ 'auth.login.title'|trans }}</h1>
+
+            {# A message left by the previous page, e.g. after a member deactivated their own account. #}
+            {% for message in app.flashes('info') %}
+                <p class="alert" role="status">{{ message }}</p>
+            {% endfor %}
+
+            {% if error %}
+                <p class="alert" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+            {% endif %}
+
+            <form method="post" action="{{ path('app_login') }}" class="auth-form">
+                <div class="field">
+                    <label class="field__label" for="login-email">{{ 'auth.login.email'|trans }}</label>
+                    <input class="input" type="email" id="login-email" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+                </div>
+
+                <div class="field">
+                    <label class="field__label" for="login-password">{{ 'auth.login.password'|trans }}</label>
+                    <input class="input" type="password" id="login-password" name="_password" autocomplete="current-password" required>
+                </div>
+
+                <label class="checkbox">
+                    <input type="checkbox" name="_remember_me" value="on">
+                    <span>{{ 'auth.login.remember'|trans }}</span>
+                </label>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button type="submit" class="button auth-form__submit">{{ 'auth.login.submit'|trans }}</button>
+                <a class="text-link" href="{{ path('app_forgot_password') }}">{{ 'auth.login.forgot'|trans }}</a>
+            </form>
+
+            <p class="auth-card__alternative">
+                {{ 'auth.login.no_account'|trans }}
+                <a class="text-link" href="{{ path('app_register') }}">{{ 'auth.login.register'|trans }}</a>
+            </p>
+        </div>
+    </section>
+{% endblock %}

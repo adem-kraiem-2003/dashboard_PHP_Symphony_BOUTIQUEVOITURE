@@ -1,0 +1,24 @@
+{#
+    Page shown for every other error (500, 503, 405...). Symfony uses error404.html.twig and
+    error403.html.twig for those two codes, and this file for the rest.
+    It never prints the exception: no message, no trace, no path.
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'error.generic.title'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block main %}
+    <section class="error-page" aria-labelledby="error-title">
+        <div class="error-page__inner">
+            <p class="error-page__code" aria-hidden="true">{{ status_code }}</p>
+            <p class="eyebrow">{{ 'error.label'|trans({'%code%': status_code}) }}</p>
+            <h1 class="error-page__title" id="error-title">{{ 'error.generic.title'|trans }}</h1>
+            <p class="error-page__text">{{ 'error.generic.text'|trans }}</p>
+            <a class="button" href="{{ path('app_home') }}">{{ 'error.home'|trans }}</a>
+        </div>
+    </section>
+{% endblock %}

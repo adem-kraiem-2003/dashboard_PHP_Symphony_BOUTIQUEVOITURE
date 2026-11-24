@@ -1,0 +1,39 @@
+{# The member's overview: who is signed in, and the doors to the other member pages. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'account.title'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
+
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_account_nav.html.twig', {current: 'app_account'}) }}
+
+            <div class="space__content">
+                <p class="eyebrow">{{ 'account.eyebrow'|trans }}</p>
+                <h1 class="section-heading__title">{{ 'account.welcome'|trans({'%name%': app.user.firstName}) }}</h1>
+
+                <dl class="specs account__details">
+                    <div><dt>{{ 'account.name'|trans }}</dt><dd>{{ app.user.fullName }}</dd></div>
+                    <div><dt>{{ 'account.email'|trans }}</dt><dd>{{ app.user.email }}</dd></div>
+                    <div><dt>{{ 'account.phone'|trans }}</dt><dd>{{ app.user.phone ?: '-' }}</dd></div>
+                    <div><dt>{{ 'account.member_since'|trans }}</dt><dd>{{ app.user.createdAt|date('d/m/Y') }}</dd></div>
+                </dl>
+
+                <div class="account__actions">
+                    <a class="button" href="{{ path('listing_new') }}">{{ 'site.nav.publish'|trans }}</a>
+                    <a class="button button--outline" href="{{ path('account_listings') }}">{{ 'account.my_listings'|trans }}</a>
+                    {% if is_granted('ROLE_MODERATOR') %}
+                        <a class="button button--outline" href="{{ path('admin_dashboard') }}">{{ 'account.admin'|trans }}</a>
+                    {% endif %}
+                    <a class="text-link" href="{{ logout_path() }}">{{ 'site.nav.logout'|trans }}</a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

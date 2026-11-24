@@ -1,0 +1,68 @@
+{# Brands and models offered to sellers and to the search forms (administrators only). Never deleted: deactivated. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'admin.brands_title'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
+
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_admin_nav.html.twig', {current: 'admin_brands'}) }}
+
+            <div class="space__content">
+                <p class="eyebrow">{{ 'admin.eyebrow'|trans }}</p>
+                <h1 class="section-heading__title">{{ 'admin.brands'|trans }}</h1>
+                <p class="section-heading__intro">{{ 'admin.brands_intro'|trans }}</p>
+
+                <form class="panel inline-form" method="post" action="{{ path('admin_brand_create') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                    <div class="field">
+                        <label class="field__label" for="brand-name">{{ 'admin.brand_new'|trans }}</label>
+                        <input class="input" id="brand-name" name="name" maxlength="80" required>
+                    </div>
+                    <button type="submit" class="button">{{ 'admin.brand_add'|trans }}</button>
+                </form>
+
+                <div class="panel-stack">
+                    {% for brand in brands %}
+                        <section class="panel" aria-labelledby="brand-{{ brand.id }}">
+                            <div class="panel__head">
+                                <h2 class="panel__title" id="brand-{{ brand.id }}">
+                                    {{ brand.name }}
+                                    <span class="status status--{{ brand.active ? 'published' : 'suspended' }}">{{ (brand.active ? 'admin.user_active' : 'admin.brand_inactive')|trans }}</span>
+                                </h2>
+                                {{ include('partials/_post_button.html.twig', {id: brand.id, route: 'admin_brand_toggle', label: brand.active ? 'admin.deactivate' : 'admin.activate'}) }}
+                            </div>
+
+                            <ul class="model-list">
+                                {% for model in brand.models %}
+                                    <li class="model-list__item">
+                                        <span class="model-list__name">{{ model.name }}</span>
+                                        <span class="status status--{{ model.active ? 'published' : 'suspended' }}">{{ (model.active ? 'admin.user_active' : 'admin.brand_inactive')|trans }}</span>
+                                        {{ include('partials/_post_button.html.twig', {id: model.id, route: 'admin_model_toggle', label: model.active ? 'admin.deactivate' : 'admin.activate'}) }}
+                                    </li>
+                                {% else %}
+                                    <li class="data-table__note">{{ 'admin.models_none'|trans }}</li>
+                                {% endfor %}
+                            </ul>
+
+                            <form class="inline-form" method="post" action="{{ path('admin_model_create', {id: brand.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                <div class="field">
+                                    <label class="field__label" for="model-name-{{ brand.id }}">{{ 'admin.model_new'|trans }}</label>
+                                    <input class="input" id="model-name-{{ brand.id }}" name="name" maxlength="80" required>
+                                </div>
+                                <button type="submit" class="button button--outline">{{ 'admin.model_add'|trans }}</button>
+                            </form>
+                        </section>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

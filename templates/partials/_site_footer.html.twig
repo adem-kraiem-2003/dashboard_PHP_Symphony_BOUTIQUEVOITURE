@@ -1,0 +1,46 @@
+{# Site footer. An item with a url is a link; the others are pages that do not exist yet (data-soon). #}
+{% set columns = {
+    'site.footer.buy': [
+        {label: 'site.footer.buy_used', url: path('listing_index', {condition: 'used'})},
+        {label: 'site.footer.buy_new', url: path('listing_index', {condition: 'new'})},
+        {label: 'site.footer.buy_dealers', url: path('dealer_index')},
+        {label: 'site.footer.buy_compare', url: path('compare_index')},
+    ],
+    'site.footer.sell': [
+        {label: 'site.footer.sell_publish', url: path('listing_new')},
+        {label: 'site.footer.sell_pro', url: path('account_pro_create')},
+    ],
+    'site.footer.help': [
+        {label: 'site.footer.help_center', url: path('help_index')},
+        {label: 'site.footer.terms'},
+        {label: 'site.footer.privacy'},
+        {label: 'site.footer.legal'},
+    ],
+} %}
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <div class="site-footer__about">
+            <a class="site-footer__brand" href="{{ path('app_home') }}" aria-label="{{ 'site.home_link'|trans }}">{{ 'site.name'|trans }}</a>
+            <p>{{ 'site.footer.about'|trans }}</p>
+        </div>
+
+        {% for heading, items in columns %}
+            <nav class="site-footer__column" aria-label="{{ heading|trans }}">
+                <h2 class="site-footer__heading">{{ heading|trans }}</h2>
+                <ul>
+                    {% for item in items %}
+                        <li>
+                            {% if item.url is defined %}
+                                <a class="site-footer__link" href="{{ item.url }}">{{ item.label|trans }}</a>
+                            {% else %}
+                                <button type="button" class="site-footer__link" data-soon>{{ item.label|trans }}</button>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endfor %}
+    </div>
+
+    <p class="site-footer__legal">{{ 'site.footer.copyright'|trans({'%year%': 'now'|date('Y')}) }}</p>
+</footer>

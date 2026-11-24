@@ -1,0 +1,102 @@
+{# Inbox: the list of the member's conversations and the open conversation, from the database. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'messages.title'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'space', 'messages']) }}{% endblock %}
+
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_account_nav.html.twig', {current: 'message_index'}) }}
+
+            <div class="space__content">
+                <p class="eyebrow">{{ 'messages.eyebrow'|trans }}</p>
+                <h1 class="section-heading__title">{{ 'messages.heading'|trans }}</h1>
+
+                {% if conversations is empty %}
+                    <div class="empty-state">
+                        <h2 class="empty-state__title">{{ 'messages.empty_title'|trans }}</h2>
+                        <p>{{ 'messages.empty_text'|trans }}</p>
+                        <a class="button" href="{{ path('listing_index') }}">{{ 'favorites.empty_cta'|trans }}</a>
+                    </div>
+                {% else %}
+                    <div class="inbox">
+                        <nav class="conversations" aria-label="{{ 'messages.list_label'|trans }}">
+                            <ul>
+                                {% for conversation in conversations %}
+                                    {% set partner = conversation.otherParticipant(app.user) %}
+                                    {% set partner_name = partner.dealerProfile ? partner.dealerProfile.companyName : partner.fullName %}
+                                    {% set last = conversation.messages|last %}
+                                    <li>
+                                        <a class="conversation{{ conversation.id == opened.id ? ' is-current' }}" href="{{ path('message_show', {id: conversation.id}) }}"{{ conversation.id == opened.id ? ' aria-current="true"' }}>
+                                            <span class="conversation__avatar" aria-hidden="true">{{ partner_name|slice(0, 1) }}</span>
+                                            <span class="conversation__body">
+                                                <span class="conversation__name">{{ partner_name }}</span>
+                                                <span class="conversation__listing">{{ conversation.listing ? conversation.listing.title : ('messages.listing_gone'|trans) }}</span>
+                                                {% if last %}
+                                                    <span class="conversation__preview">{{ last.content|length > 80 ? last.content|slice(0, 80) ~ '…' : last.content }}</span>
+                                                {% endif %}
+                                            </span>
+                                            <span class="conversation__side">
+                                                <time class="conversation__time" datetime="{{ conversation.lastMessageAt|date('c') }}">{{ conversation.lastMessageAt|date('d/m H:i') }}</time>
+                                                {% if conversation.isUnreadFor(app.user) %}<span class="conversation__unread" title="{{ 'messages.unread'|trans }}"><span class="visually-hidden">{{ 'messages.unread'|trans }}</span></span>{% endif %}
+                                            </span>
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </nav>
+
+                        {% set partner = opened.otherParticipant(app.user) %}
+                        <section class="thread" aria-label="{{ 'messages.thread_label'|trans }}">
+                            <header class="thread__head">
+                                {% if opened.listing and opened.listing.mainImage %}
+                                    <img class="thread__photo" src="{{ asset('uploads/listings/' ~ opened.listing.mainImage.filename) }}" alt="" width="96" height="60">
+                                {% endif %}
+                                <div class="thread__about">
+                                    <p class="thread__label">{{ partner.dealerProfile ? partner.dealerProfile.companyName : partner.fullName }}</p>
+                                    {% if opened.listing %}
+                                        <p class="thread__title">{{ opened.listing.title }}</p>
+                                        <p class="thread__price">{{ opened.listing.price|grouped }} {{ opened.listing.currency }}</p>
+                                    {% else %}
+                                        <p class="thread__title">{{ 'messages.listing_gone'|trans }}</p>
+                                    {% endif %}
+                                </div>
+                                {% if opened.listing and opened.listing.status.value == 'published' %}
+                                    <a class="text-link" href="{{ path('listing_show', {id: opened.listing.id, slug: opened.listing.slug}) }}">{{ 'messages.view_listing'|trans }}</a>
+                                {% endif %}
+                            </header>
+
+                            <ol class="thread__messages">
+                                {% for message in opened.messages %}
+                                    {% set mine = message.sender.isSameAs(app.user) %}
+                                    <li class="bubble{{ mine ? ' bubble--mine' }}">
+                                        <p class="bubble__text">{{ message.content|nl2br }}</p>
+                                        <p class="bubble__time">
+                                            {% if mine %}{{ 'messages.you'|trans }} • {% endif %}<time datetime="{{ message.createdAt|date('c') }}">{{ message.createdAt|date('d/m/Y H:i') }}</time>
+                                        </p>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+
+                            <form class="thread__composer" method="post" action="{{ path('message_send', {id: opened.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                <label class="visually-hidden" for="message-text">{{ 'messages.placeholder'|trans }}</label>
+                                <textarea class="input textarea" id="message-text" name="content" rows="2" maxlength="2000" placeholder="{{ 'messages.placeholder'|trans }}" required></textarea>
+                                <button type="submit" class="button">
+                                    {{ ux_icon('mdi:send', {class: 'button__icon', 'aria-hidden': 'true'}) }}
+                                    <span>{{ 'messages.send'|trans }}</span>
+                                </button>
+                            </form>
+                        </section>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

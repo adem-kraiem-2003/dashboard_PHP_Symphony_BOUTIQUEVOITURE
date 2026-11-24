@@ -1,0 +1,25 @@
+{# Featured listings: the newest published ones, read from the database. #}
+<section class="section featured" id="annonces" aria-labelledby="featured-title">
+    <div class="section__inner">
+        <div class="section-heading section-heading--split">
+            <div>
+                <h2 class="section-heading__title" id="featured-title">{{ 'home.featured.title'|trans }}</h2>
+                <p class="section-heading__intro">{{ 'home.featured.intro'|trans }}</p>
+            </div>
+            <a class="text-link" href="{{ path('listing_index') }}">
+                {{ 'home.featured.all'|trans }}
+                {{ ux_icon('mdi:arrow-right', {class: 'text-link__icon', 'aria-hidden': 'true'}) }}
+            </a>
+        </div>
+
+        {% if featured_listings is empty %}
+            <p class="empty-state">{{ 'home.featured.empty'|trans }}</p>
+        {% else %}
+            <ul class="listing-grid">
+                {% for listing in featured_listings %}
+                    <li>{{ include('partials/_listing_card.html.twig') }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</section>

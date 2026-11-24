@@ -1,0 +1,238 @@
+/*
+ * The dealer directory and one dealer page.
+ * Loaded by assets/dealers.js, after listings.css, catalogue.css (back link, seller box) and search.css (field labels).
+ */
+
+.dealer-filter {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1.75rem 0 2.5rem;
+    padding: 1rem;
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-panel);
+    background: var(--av-graphite);
+}
+
+@media (min-width: 768px) {
+    .dealer-filter {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+        align-items: end;
+    }
+}
+
+.dealer-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .dealer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1100px) {
+    .dealer-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.dealer-grid > li {
+    display: flex;
+}
+
+.dealer-card {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-card);
+    background: var(--av-graphite);
+    transition: border-color 0.3s var(--av-ease-out);
+}
+
+.dealer-card:hover {
+    border-color: var(--av-steel-strong);
+}
+
+.dealer-card__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* A monogram stands in for the logo until dealers upload theirs (Phase 9). */
+.dealer-card__logo,
+.dealer-hero__logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--av-steel-strong);
+    border-radius: 999px;
+    background: var(--av-graphite-raised);
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-stretch: 115%;
+    text-transform: uppercase;
+}
+
+.dealer-card__name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-stretch: 110%;
+}
+
+.dealer-card__city {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--av-mist);
+    font-size: 0.88rem;
+}
+
+.dealer-card__city svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--av-red);
+}
+
+.dealer-card__verified {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--av-silver);
+    font-size: 0.85rem;
+}
+
+.dealer-card__verified svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--av-red);
+}
+
+.dealer-card__brands {
+    color: var(--av-mist);
+    font-size: 0.9rem;
+}
+
+.dealer-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--av-steel);
+}
+
+.dealer-card__count {
+    color: var(--av-silver);
+    font-size: 0.9rem;
+}
+
+/* ---------------------------------------------------------------- One dealer */
+
+.dealer-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-panel);
+    background:
+        radial-gradient(80% 120% at 100% 0%, rgb(212 35 47 / 0.1), rgb(212 35 47 / 0) 60%),
+        var(--av-graphite);
+}
+
+.dealer-hero__logo {
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 1.9rem;
+}
+
+.dealer-hero__main {
+    display: grid;
+    flex: 1;
+    gap: 0.3rem;
+    min-width: 12rem;
+}
+
+.dealer-hero__name {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    font-weight: 600;
+    font-stretch: 115%;
+    line-height: 1.1;
+}
+
+.dealer-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.dealer-info {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+    .dealer-info {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 3rem;
+    }
+}
+
+.dealer-info__text {
+    max-width: 65ch;
+    color: var(--av-silver);
+}
+
+.dealer-info__brands {
+    margin-top: 1rem;
+    color: var(--av-silver);
+}
+
+.contact-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.contact-list dt {
+    color: var(--av-mist);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.contact-list dd {
+    margin: 0.1rem 0 0;
+}
+
+.dealer-stock {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--av-steel);
+}
+
+/* A dealer who sent a logo: the image in the round frame, on a light ground so that any logo can be read. */
+.dealer-card__logo--image,
+.dealer-hero__logo--image {
+    overflow: hidden;
+    padding: 0.25rem;
+    background: var(--av-paper);
+}
+
+.dealer-card__logo--image img,
+.dealer-hero__logo--image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}

@@ -1,0 +1,201 @@
+/*
+ * The inbox: the list of conversations and the open conversation.
+ * Loaded by assets/messages.js, after space.css.
+ */
+
+.inbox {
+    display: grid;
+    margin-top: 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-card);
+    background: var(--av-graphite);
+}
+
+@media (min-width: 1100px) {
+    .inbox {
+        grid-template-columns: 19rem minmax(0, 1fr);
+        min-height: 34rem;
+    }
+}
+
+/* ---------------------------------------------------------------- List of conversations */
+
+.conversations {
+    border-bottom: 1px solid var(--av-steel);
+}
+
+@media (min-width: 1100px) {
+    .conversations {
+        border-right: 1px solid var(--av-steel);
+        border-bottom: 0;
+    }
+}
+
+.conversation {
+    display: grid;
+    color: inherit;
+    text-decoration: none;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--av-steel);
+    background: transparent;
+    text-align: left;
+    transition: background-color 0.25s var(--av-ease-out);
+}
+
+.conversation:hover {
+    background: var(--av-graphite-raised);
+}
+
+.conversation.is-current {
+    background: var(--av-graphite-raised);
+    box-shadow: inset 3px 0 0 var(--av-red);
+}
+
+.conversation__avatar {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--av-steel);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.conversation__body {
+    display: grid;
+    min-width: 0;
+}
+
+.conversation__name {
+    font-weight: 600;
+}
+
+.conversation__listing {
+    color: var(--av-silver);
+    font-size: 0.8rem;
+}
+
+.conversation__preview {
+    overflow: hidden;
+    color: var(--av-mist);
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation__side {
+    display: grid;
+    justify-items: end;
+    align-content: start;
+    gap: 0.4rem;
+}
+
+.conversation__time {
+    color: var(--av-mist);
+    font-size: 0.75rem;
+}
+
+.conversation__unread {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--av-red);
+}
+
+/* ---------------------------------------------------------------- Open conversation */
+
+.thread {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.thread__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--av-steel);
+}
+
+.thread__photo {
+    width: 4.5rem;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--av-radius-field);
+    object-fit: cover;
+}
+
+.thread__about {
+    flex: 1;
+    min-width: 10rem;
+}
+
+.thread__label {
+    color: var(--av-mist);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.thread__title {
+    font-weight: 600;
+}
+
+.thread__price {
+    color: var(--av-silver);
+    font-size: 0.85rem;
+}
+
+.thread__messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+}
+
+/* A chat bubble: the small 4px corner is its tail. The only radius outside the scale (--av-radius-*). */
+.bubble {
+    max-width: min(32rem, 85%);
+    align-self: flex-start;
+    padding: 0.7rem 0.95rem;
+    border: 1px solid var(--av-steel);
+    border-radius: 14px 14px 14px 4px;
+    background: var(--av-graphite-raised);
+}
+
+.bubble--mine {
+    align-self: flex-end;
+    border-color: rgb(212 35 47 / 0.5);
+    border-radius: 14px 14px 4px 14px;
+    background: var(--av-red-tint);
+}
+
+.bubble__time {
+    margin-top: 0.25rem;
+    color: var(--av-mist);
+    font-size: 0.75rem;
+}
+
+.thread__composer {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--av-steel);
+}
+
+@media (min-width: 560px) {
+    .thread__composer {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+    }
+}

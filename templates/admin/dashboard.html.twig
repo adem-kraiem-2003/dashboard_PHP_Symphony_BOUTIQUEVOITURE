@@ -1,0 +1,145 @@
+{# Back-office home: what needs attention. Figures and lists come from the database. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'admin.dashboard_title'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
+
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_admin_nav.html.twig', {current: 'admin_dashboard'}) }}
+
+            <div class="space__content">
+                <p class="eyebrow">{{ 'admin.eyebrow'|trans }}</p>
+                <h1 class="section-heading__title">{{ 'admin.dashboard'|trans }}</h1>
+                <p class="section-heading__intro">{{ 'admin.dashboard_intro'|trans }}</p>
+
+                <ul class="kpis">
+                    <li class="kpi">
+                        {{ ux_icon('mdi:clipboard-check-outline', {class: 'kpi__icon', 'aria-hidden': 'true'}) }}
+                        <p class="kpi__value">{{ stats.pending|grouped }}</p>
+                        <p class="kpi__label"><a href="{{ path('admin_moderation') }}">{{ 'admin.kpi_pending'|trans }}</a></p>
+                    </li>
+                    <li class="kpi">
+                        {{ ux_icon('mdi:flag-outline', {class: 'kpi__icon', 'aria-hidden': 'true'}) }}
+                        <p class="kpi__value">{{ stats.reports|grouped }}</p>
+                        <p class="kpi__label"><a href="{{ path('admin_reports') }}">{{ 'admin.kpi_reports'|trans }}</a></p>
+                    </li>
+                    <li class="kpi">
+                        {{ ux_icon('mdi:car-outline', {class: 'kpi__icon', 'aria-hidden': 'true'}) }}
+                        <p class="kpi__value">{{ stats.published|grouped }}</p>
+                        <p class="kpi__label">{{ 'admin.kpi_published'|trans }}</p>
+                    </li>
+                    <li class="kpi">
+                        {{ ux_icon('mdi:account-group-outline', {class: 'kpi__icon', 'aria-hidden': 'true'}) }}
+                        <p class="kpi__value">{{ stats.users|grouped }}</p>
+                        <p class="kpi__label">{{ 'admin.kpi_users'|trans }}</p>
+                    </li>
+                </ul>
+
+                <div class="space__columns">
+                    <section class="panel" aria-labelledby="pending-title">
+                        <div class="panel__head">
+                            <h2 class="panel__title" id="pending-title">{{ 'admin.oldest_pending'|trans }}</h2>
+                            <a class="text-link" href="{{ path('admin_moderation') }}">
+                                {{ 'admin.see_all'|trans }}
+                                {{ ux_icon('mdi:arrow-right', {class: 'text-link__icon', 'aria-hidden': 'true'}) }}
+                            </a>
+                        </div>
+                        {% if pending is empty %}
+                            <p class="panel__text">{{ 'admin.queue_empty_text'|trans }}</p>
+                        {% else %}
+                            <ul class="mini-list">
+                                {% for listing in pending %}
+                                    <li class="mini-list__item">
+                                        {% if listing.mainImage %}
+                                            <img class="mini-list__photo" src="{{ asset('uploads/listings/' ~ listing.mainImage.filename) }}" alt="" width="96" height="60" loading="lazy">
+                                        {% endif %}
+                                        <div class="mini-list__main">
+                                            <p class="mini-list__title">{{ listing.title }}</p>
+                                            <p class="mini-list__meta">{{ listing.owner.fullName }} • {{ listing.submittedAt|date('d/m/Y H:i') }}</p>
+                                        </div>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </section>
+
+                    <section class="panel" aria-labelledby="reports-title">
+                        <div class="panel__head">
+                            <h2 class="panel__title" id="reports-title">{{ 'admin.latest_reports'|trans }}</h2>
+                            <a class="text-link" href="{{ path('admin_reports') }}">
+                                {{ 'admin.see_all'|trans }}
+                                {{ ux_icon('mdi:arrow-right', {class: 'text-link__icon', 'aria-hidden': 'true'}) }}
+                            </a>
+                        </div>
+                        {% if reports is empty %}
+                            <p class="panel__text">{{ 'admin.reports_empty_text'|trans }}</p>
+                        {% else %}
+                            <ul class="mini-list">
+                                {% for report in reports %}
+                                    <li class="mini-list__item">
+                                        <div class="mini-list__main">
+                                            <p class="mini-list__title">{{ report.listing.title }}</p>
+                                            <p class="mini-list__meta">{{ report.reason|trans }} • {{ report.createdAt|date('d/m/Y') }}</p>
+                                        </div>
+                                        <span class="status status--{{ report.status.value }}">{{ report.status|trans }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </section>
+                </div>
+
+                <div class="space__columns">
+                    <section class="panel" aria-labelledby="status-title">
+                        <div class="panel__head">
+                            <h2 class="panel__title" id="status-title">{{ 'admin.by_status'|trans }}</h2>
+                            <a class="text-link" href="{{ path('admin_listings') }}">
+                                {{ 'admin.see_all'|trans }}
+                                {{ ux_icon('mdi:arrow-right', {class: 'text-link__icon', 'aria-hidden': 'true'}) }}
+                            </a>
+                        </div>
+                        <ul class="mini-list">
+                            {% for row in by_status %}
+                                <li class="mini-list__item">
+                                    <a class="mini-list__main" href="{{ path('admin_listings', {status: row.status.value}) }}">
+                                        <span class="status status--{{ row.status.value }}">{{ row.status|trans }}</span>
+                                    </a>
+                                    <span class="mini-list__count">{{ row.total|grouped }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+
+                    <section class="panel" aria-labelledby="decisions-title">
+                        <h2 class="panel__title" id="decisions-title">{{ 'admin.latest_decisions'|trans }}</h2>
+                        {% if decisions is empty %}
+                            <p class="panel__text">{{ 'admin.decisions_empty'|trans }}</p>
+                        {% else %}
+                            <ul class="mini-list">
+                                {% for log in decisions %}
+                                    <li class="mini-list__item">
+                                        <div class="mini-list__main">
+                                            <p class="mini-list__title">{{ log.listing.title }}</p>
+                                            <p class="mini-list__meta">
+                                                {{ log.previousStatus|trans }} → {{ log.newStatus|trans }}
+                                                • {{ log.actor ? log.actor.fullName : ('admin.decision_by_owner'|trans) }}
+                                                • {{ log.createdAt|date('d/m/Y H:i') }}
+                                            </p>
+                                        </div>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </section>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

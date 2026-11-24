@@ -1,0 +1,84 @@
+{# Dealer directory, from the database. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'dealers.title'|trans }}{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'dealers']) }}{% endblock %}
+
+{% block main %}
+    <section class="section dealers-page">
+        <div class="section__inner">
+            <p class="eyebrow">{{ 'dealers.eyebrow'|trans }}</p>
+            <h1 class="section-heading__title">{{ 'dealers.heading'|trans }}</h1>
+            <p class="section-heading__intro" aria-live="polite">
+                {{ 'dealers.intro'|trans }} {{ 'dealers.count'|trans({'%count%': dealers|length}) }}
+            </p>
+
+            <form class="dealer-filter" action="{{ path('dealer_index') }}" method="get" role="search" aria-label="{{ 'dealers.filter_label'|trans }}">
+                <div class="search-panel__field">
+                    <label class="search-panel__label" for="dealer-name">{{ 'dealers.name'|trans }}</label>
+                    <input class="input" type="search" id="dealer-name" name="name" value="{{ name }}" placeholder="{{ 'dealers.name_placeholder'|trans }}">
+                </div>
+                <div class="search-panel__field">
+                    <label class="search-panel__label" for="dealer-city">{{ 'dealers.city'|trans }}</label>
+                    <div class="select">
+                        <select id="dealer-city" name="city">
+                            <option value="">{{ 'dealers.city_any'|trans }}</option>
+                            {% for option in cities %}
+                                <option value="{{ option }}"{{ city == option ? ' selected' }}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                        {{ ux_icon('mdi:chevron-down', {class: 'select__icon', 'aria-hidden': 'true'}) }}
+                    </div>
+                </div>
+                <button type="submit" class="button">
+                    {{ ux_icon('mdi:magnify', {class: 'button__icon', 'aria-hidden': 'true'}) }}
+                    <span>{{ 'dealers.search'|trans }}</span>
+                </button>
+            </form>
+
+            {% if dealers is empty %}
+                <div class="empty-state">
+                    <h2 class="empty-state__title">{{ 'dealers.empty_title'|trans }}</h2>
+                    <p>{{ 'dealers.empty_text'|trans }}</p>
+                    {% if name or city %}<a class="button button--outline" href="{{ path('dealer_index') }}">{{ 'catalogue.reset'|trans }}</a>{% endif %}
+                </div>
+            {% else %}
+                <ul class="dealer-grid">
+                    {% for dealer in dealers %}
+                        {% set about = summary[dealer.owner.id] %}
+                        <li>
+                            <article class="dealer-card">
+                                <div class="dealer-card__head">
+                                    {% if dealer.logoFilename %}
+                                        <span class="dealer-card__logo dealer-card__logo--image"><img src="{{ asset('uploads/logos/' ~ dealer.logoFilename) }}" alt="" width="72" height="72" loading="lazy"></span>
+                                    {% else %}
+                                        <span class="dealer-card__logo" aria-hidden="true">{{ dealer.companyName|slice(0, 1) }}</span>
+                                    {% endif %}
+                                    <div>
+                                        <h2 class="dealer-card__name">{{ dealer.companyName }}</h2>
+                                        <p class="dealer-card__city">
+                                            {{ ux_icon('mdi:map-marker-outline', {'aria-hidden': 'true'}) }}
+                                            {{ dealer.city }}
+                                        </p>
+                                    </div>
+                                </div>
+                                {% if dealer.verified %}
+                                    <p class="dealer-card__verified">
+                                        {{ ux_icon('mdi:check-decagram', {'aria-hidden': 'true'}) }}
+                                        {{ 'dealers.verified'|trans }}
+                                    </p>
+                                {% endif %}
+                                <p class="dealer-card__brands">{{ about.brands|join(' • ') }}</p>
+                                <div class="dealer-card__footer">
+                                    <p class="dealer-card__count">{{ 'dealers.listings'|trans({'%count%': about.count}) }}</p>
+                                    <a class="button button--ghost button--small" href="{{ path('dealer_show', {slug: dealer.slug}) }}">{{ 'dealers.view'|trans }}</a>
+                                </div>
+                            </article>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

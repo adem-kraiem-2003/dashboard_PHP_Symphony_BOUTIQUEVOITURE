@@ -1,0 +1,11 @@
+twig:
+    file_name_pattern: '*.twig'
+    # Dates are stored in UTC and displayed in Tunisian time.
+    date:
+        timezone: Africa/Tunis
+    # How forms are drawn (templates/form/theme.html.twig).
+    form_themes: ['form/theme.html.twig']
+
+when@test:
+    twig:
+        strict_variables: true

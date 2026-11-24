@@ -1,0 +1,105 @@
+{# The member's own listings with their status, from the database. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'my_listings.title'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
+
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_account_nav.html.twig', {current: 'account_listings'}) }}
+
+            <div class="space__content">
+                <div class="section-heading section-heading--split">
+                    <div>
+                        <p class="eyebrow">{{ 'account.eyebrow'|trans }}</p>
+                        <h1 class="section-heading__title">{{ 'my_listings.heading'|trans }}</h1>
+                        <p class="section-heading__intro">{{ 'my_listings.intro'|trans }}</p>
+                    </div>
+                    <a class="button" href="{{ path('listing_new') }}">
+                        {{ ux_icon('mdi:plus', {class: 'button__icon', 'aria-hidden': 'true'}) }}
+                        <span>{{ 'my_listings.new'|trans }}</span>
+                    </a>
+                </div>
+
+                <ul class="chips" aria-label="{{ 'my_listings.filter_label'|trans }}">
+                    <li><a class="chip{{ status is null ? ' is-current' }}" href="{{ path('account_listings') }}"{{ status is null ? ' aria-current="true"' }}>{{ 'my_listings.all'|trans }}</a></li>
+                    {% for choice in statuses %}
+                        <li><a class="chip{{ status == choice ? ' is-current' }}" href="{{ path('account_listings', {status: choice.value}) }}"{{ status == choice ? ' aria-current="true"' }}>{{ choice|trans }}</a></li>
+                    {% endfor %}
+                </ul>
+
+                {% if listings is empty %}
+                    <div class="empty-state">
+                        <h2 class="empty-state__title">{{ (status is null ? 'my_listings.empty_title' : 'my_listings.empty_filtered_title')|trans }}</h2>
+                        <p>{{ (status is null ? 'my_listings.empty_text' : 'my_listings.empty_filtered_text')|trans }}</p>
+                        {% if status is null %}
+                            <a class="button" href="{{ path('listing_new') }}">{{ 'my_listings.new'|trans }}</a>
+                        {% else %}
+                            <a class="button button--outline" href="{{ path('account_listings') }}">{{ 'my_listings.all'|trans }}</a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <ul class="item-list" aria-label="{{ 'my_listings.list_label'|trans }}">
+                        {% for listing in listings %}
+                            <li class="item">
+                                {% if listing.mainImage %}
+                                    <img class="item__photo" src="{{ asset('uploads/listings/' ~ listing.mainImage.filename) }}" alt="" width="240" height="150" loading="lazy">
+                                {% else %}
+                                    <span class="item__photo item__photo--empty" aria-hidden="true"></span>
+                                {% endif %}
+
+                                <div class="item__main">
+                                    <p class="item__status"><span class="status status--{{ listing.status.value }}">{{ listing.status|trans }}</span></p>
+                                    <h2 class="item__title">{{ listing.title }}</h2>
+                                    <p class="item__meta">
+                                        {{ listing.year }} • {{ listing.mileage|grouped }} km • {{ listing.city }}
+                                    </p>
+                                    <p class="item__meta">
+                                        {{ 'my_listings.views'|trans({'%count%': listing.viewCount}) }}
+                                        • {{ 'my_listings.updated'|trans({'%date%': (listing.updatedAt ?? listing.createdAt)|date('d/m/Y')}) }}
+                                    </p>
+                                    {% if listing.status.value == 'rejected' %}
+                                        {% set refusal = listing.lastRefusalComment %}
+                                        {% if refusal %}
+                                            <p class="item__note">
+                                                <strong>{{ 'my_listings.moderator_message'|trans }}</strong>
+                                                {{ refusal }}
+                                            </p>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+
+                                <div class="item__side">
+                                    <p class="price">{{ listing.price|grouped }} <span class="price__currency">{{ listing.currency }}</span></p>
+                                    <div class="item__actions">
+                                        {# What a member can do depends on the status; a sold, suspended or expired listing is closed. #}
+                                        {% if listing.status.value == 'published' %}
+                                            <a class="button button--outline button--small" href="{{ path('listing_show', {id: listing.id, slug: listing.slug}) }}">{{ 'my_listings.view'|trans }}</a>
+                                            <a class="button button--outline button--small" href="{{ path('listing_edit', {id: listing.id}) }}">{{ 'my_listings.edit'|trans }}</a>
+                                            {{ include('partials/_post_button.html.twig', {id: listing.id, route: 'listing_sold', label: 'my_listings.sold', confirm: 'my_listings.sold_confirm'}) }}
+                                        {% elseif listing.status.value == 'draft' %}
+                                            {{ include('partials/_post_button.html.twig', {id: listing.id, route: 'listing_submit', label: 'my_listings.send', primary: true}) }}
+                                            <a class="button button--outline button--small" href="{{ path('listing_edit', {id: listing.id}) }}">{{ 'my_listings.edit'|trans }}</a>
+                                            {{ include('partials/_post_button.html.twig', {id: listing.id, route: 'listing_delete', label: 'my_listings.delete', confirm: 'my_listings.delete_confirm'}) }}
+                                        {% elseif listing.status.value == 'rejected' %}
+                                            <a class="button button--small" href="{{ path('listing_edit', {id: listing.id}) }}">{{ 'my_listings.edit'|trans }}</a>
+                                            {{ include('partials/_post_button.html.twig', {id: listing.id, route: 'listing_submit', label: 'my_listings.resubmit'}) }}
+                                        {% elseif listing.status.value == 'pending' %}
+                                            <a class="button button--outline button--small" href="{{ path('listing_edit', {id: listing.id}) }}">{{ 'my_listings.edit'|trans }}</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

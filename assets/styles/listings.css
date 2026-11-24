@@ -1,0 +1,250 @@
+/*
+ * Listings: the grid and the cards (homepage and catalogue), the catalogue page and one listing page.
+ * Loaded by assets/home.js and assets/catalogue.js.
+ */
+
+/* ================================================================ Grid and cards */
+
+.listing-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .listing-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1100px) {
+    .listing-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.listing-grid > li {
+    display: flex;
+}
+
+.listing-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--av-steel);
+    border-radius: var(--av-radius-card);
+    background: var(--av-graphite);
+    transition:
+        border-color 0.3s var(--av-ease-out),
+        box-shadow 0.3s var(--av-ease-out);
+}
+
+.listing-card:hover {
+    border-color: var(--av-steel-strong);
+    box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.7);
+}
+
+.listing-card__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--av-steel);
+}
+
+.listing-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--av-ease-out);
+}
+
+.listing-card:hover .listing-card__media img {
+    transform: scale(1.04);
+}
+
+.listing-card__media .badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+}
+
+.listing-card__favorite {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(11 11 13 / 0.8);
+    color: var(--av-silver);
+    transition: color 0.25s var(--av-ease-out);
+}
+
+/* The round buttons look 36 px but answer to a 44 px square (a finger is not a mouse pointer). */
+.listing-card__favorite::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+}
+
+.listing-card__favorite:hover {
+    color: var(--av-red);
+}
+
+/* The second round button of a card (the comparison) sits under the heart. */
+.listing-card__compare {
+    top: 3.55rem;
+}
+
+.listing-card__form {
+    display: contents;
+}
+
+/* A favourite: the heart is filled and red. */
+.listing-card__favorite.is-active {
+    color: var(--av-red);
+}
+
+.listing-card__favorite svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.listing-card__title a {
+    display: inline-block;
+}
+
+/* Phones and touch screens: the title of a card is a 44 px target. The padding is cancelled by the margin. */
+@media (max-width: 767px), (pointer: coarse) {
+    .listing-card__title a {
+        padding-block: 0.75rem;
+        margin-block: -0.75rem;
+    }
+}
+
+.listing-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.listing-card__city {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--av-mist);
+    font-size: 0.85rem;
+}
+
+.listing-card__city svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--av-red);
+}
+
+.listing-card__title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-stretch: 110%;
+    letter-spacing: 0.02em;
+}
+
+/* The place on the left, who sells on the right. */
+.listing-card__city {
+    justify-content: space-between;
+}
+
+.listing-card__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.listing-card__seller {
+    color: var(--av-silver);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Year, mileage, fuel and gearbox: an icon and a word each, two per line (no bullets between words). */
+.listing-card__specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 0.75rem;
+    color: var(--av-mist);
+    font-size: 0.88rem;
+}
+
+.listing-card__specs li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.listing-card__specs svg {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--av-silver);
+}
+
+.listing-card__footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1.1rem;
+}
+
+.listing-card__price-label {
+    display: block;
+    color: var(--av-mist);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.listing-card__media a {
+    display: block;
+    height: 100%;
+}
+
+.listing-card__title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.listing-card__title a:hover {
+    color: var(--av-silver);
+}
+
+/* ================================================================ Empty state (no result) */
+
+.empty-state {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 3rem 1.5rem;
+    border: 1px dashed var(--av-steel-strong);
+    border-radius: var(--av-radius-card);
+    color: var(--av-silver);
+    text-align: center;
+}
+
+.empty-state__title {
+    color: var(--av-paper);
+    font-size: 1.35rem;
+    font-weight: 600;
+    font-stretch: 112%;
+}

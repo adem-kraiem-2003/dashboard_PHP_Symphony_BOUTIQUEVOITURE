@@ -1,0 +1,54 @@
+{# Creating the professional space, then editing the public profile of the dealer (one Symfony form). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ (creating ? 'dealer_form.create_title' : 'dealer_form.edit_title')|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
+
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_account_nav.html.twig', {current: creating ? 'account_pro_create' : 'account_pro'}) }}
+
+            <div class="space__content">
+                <p class="eyebrow">{{ 'pro.eyebrow'|trans }}</p>
+                <h1 class="section-heading__title">{{ (creating ? 'dealer_form.create_heading' : 'dealer_form.edit_heading')|trans }}</h1>
+                <p class="section-heading__intro">{{ (creating ? 'dealer_form.create_intro' : 'dealer_form.edit_intro')|trans }}</p>
+
+                <div class="panel-stack">
+                    {{ form_start(form, {attr: {class: 'panel'}}) }}
+                        <div class="form-grid">
+                            <div class="form-grid__wide">{{ form_row(form.companyName) }}</div>
+                            {{ form_row(form.phone) }}
+                            {{ form_row(form.city) }}
+                            <div class="form-grid__wide">{{ form_row(form.address) }}</div>
+                            {{ form_row(form.contactEmail) }}
+                            {{ form_row(form.website) }}
+                            <div class="form-grid__wide">{{ form_row(form.description) }}</div>
+                            <div class="form-grid__wide">
+                                {# The logo: the current one (if any) with its "remove" box, and the field to send another. #}
+                                {% if profile is defined and profile.logoFilename %}
+                                    <div class="logo-current">
+                                        <img src="{{ asset('uploads/logos/' ~ profile.logoFilename) }}" alt="" width="72" height="72">
+                                        {{ form_row(form.removeLogo) }}
+                                    </div>
+                                {% endif %}
+                                {{ form_row(form.logo) }}
+                            </div>
+                        </div>
+                        <div class="panel__actions item__actions">
+                            {{ form_widget(form.save) }}
+                            {% if not creating %}
+                                <a class="button button--outline" href="{{ path('account_pro') }}">{{ 'dealer_form.cancel'|trans }}</a>
+                            {% endif %}
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

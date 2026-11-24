@@ -1,0 +1,20 @@
+{# Page shown when the visitor is not allowed to see a page (HTTP 403). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'error.forbidden.title'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block main %}
+    <section class="error-page" aria-labelledby="error-title">
+        <div class="error-page__inner">
+            <p class="error-page__code" aria-hidden="true">403</p>
+            <p class="eyebrow">{{ 'error.label'|trans({'%code%': 403}) }}</p>
+            <h1 class="error-page__title" id="error-title">{{ 'error.forbidden.title'|trans }}</h1>
+            <p class="error-page__text">{{ 'error.forbidden.text'|trans }}</p>
+            <a class="button" href="{{ path('app_home') }}">{{ 'error.home'|trans }}</a>
+        </div>
+    </section>
+{% endblock %}

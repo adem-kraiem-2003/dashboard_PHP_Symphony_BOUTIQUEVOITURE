@@ -1,0 +1,20 @@
+{# Page shown when an address does not exist (HTTP 404). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'error.not_found.title'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block main %}
+    <section class="error-page" aria-labelledby="error-title">
+        <div class="error-page__inner">
+            <p class="error-page__code" aria-hidden="true">404</p>
+            <p class="eyebrow">{{ 'error.label'|trans({'%code%': 404}) }}</p>
+            <h1 class="error-page__title" id="error-title">{{ 'error.not_found.title'|trans }}</h1>
+            <p class="error-page__text">{{ 'error.not_found.text'|trans }}</p>
+            <a class="button" href="{{ path('app_home') }}">{{ 'error.home'|trans }}</a>
+        </div>
+    </section>
+{% endblock %}

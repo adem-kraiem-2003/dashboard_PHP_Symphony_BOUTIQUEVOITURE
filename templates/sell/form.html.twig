@@ -1,0 +1,164 @@
+{# Publish or edit a listing: five numbered sections of one Symfony form (ListingType). "listing" is the listing being edited, null for a new one. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ (listing ? 'publish.edit_title' : 'publish.title')|trans }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'publish']) }}{% endblock %}
+
+{% block main %}
+    <section class="section publish">
+        <div class="section__inner">
+            <p class="eyebrow">{{ 'publish.eyebrow'|trans }}</p>
+            <h1 class="section-heading__title">{{ (listing ? 'publish.edit_heading' : 'publish.heading')|trans }}</h1>
+            <p class="section-heading__intro">{{ (listing ? 'publish.edit_intro' : 'publish.intro')|trans }}</p>
+
+            {% if listing and listing.status.value == 'published' %}
+                <p class="alert" role="note">{{ 'publish.published_warning'|trans }}</p>
+            {% elseif listing and listing.status.value == 'rejected' and listing.lastRefusalComment %}
+                <p class="alert" role="note"><strong>{{ 'my_listings.moderator_message'|trans }}</strong> {{ listing.lastRefusalComment }}</p>
+            {% endif %}
+
+            <div class="publish__layout">
+                {{ form_start(form, {attr: {class: 'publish-form'}}) }}
+                    {% if form.vars.errors|length > 0 %}
+                        <div class="alert" role="alert">{{ form_errors(form) }}</div>
+                    {% endif %}
+
+                    {# 1. The vehicle #}
+                    <section class="form-section" aria-labelledby="section-vehicle">
+                        <h2 class="form-section__title" id="section-vehicle">{{ 'publish.section.vehicle'|trans }}</h2>
+                        <div class="form-grid">
+                            {{ form_row(form.brand) }}
+                            {{ form_row(form.carModel) }}
+                            {{ form_row(form.year) }}
+
+                            <div class="field{{ form.condition.vars.errors|length > 0 ? ' field--invalid' }}">
+                                <span class="field__label" id="{{ form.condition.vars.id }}_label">{{ 'publish.condition'|trans }}</span>
+                                {{ form_widget(form.condition, {attr: {role: 'radiogroup', 'aria-labelledby': form.condition.vars.id ~ '_label'}}) }}
+                                {{ form_errors(form.condition) }}
+                            </div>
+                        </div>
+                    </section>
+
+                    {# 2. Characteristics #}
+                    <section class="form-section" aria-labelledby="section-details">
+                        <h2 class="form-section__title" id="section-details">{{ 'publish.section.details'|trans }}</h2>
+                        <div class="form-grid">
+                            {{ form_row(form.bodyType) }}
+                            {{ form_row(form.fuelType) }}
+                            {{ form_row(form.transmission) }}
+                            {{ form_row(form.mileage) }}
+                            <div class="field form-grid__wide">
+                                {# The colour: swatches (radio buttons). The first one, empty, means "not stated". #}
+                                <span class="field__label" id="color-label">{{ form.color.vars.label|trans }}</span>
+                                <div class="swatches" role="radiogroup" aria-labelledby="color-label">
+                                    {% for choice in form.color %}
+                                        {% set hex = choice.vars.attr['data-swatch']|default('') %}
+                                        <span class="swatch{{ choice.vars.value == '' ? ' swatch--none' }}">
+                                            {{ form_widget(choice, {attr: {class: 'swatch__input'}}) }}
+                                            <label class="swatch__label" for="{{ choice.vars.id }}">
+                                                <span class="swatch__dot"{% if hex %} style="--swatch: {{ hex }}"{% endif %} aria-hidden="true"></span>
+                                                <span class="swatch__name">{{ choice.vars.label|trans }}</span>
+                                            </label>
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                                {{ form_errors(form.color) }}
+                            </div>
+                            {{ form_row(form.doors) }}
+                            {{ form_row(form.seats) }}
+                            {{ form_row(form.horsePower) }}
+                            {{ form_row(form.fiscalHorsePower) }}
+                            {{ form_row(form.engineDisplacement) }}
+                        </div>
+                    </section>
+
+                    {# 3. Photos #}
+                    <section class="form-section" aria-labelledby="section-photos">
+                        <h2 class="form-section__title" id="section-photos">{{ 'publish.section.photos'|trans }}</h2>
+                        {% if listing and form.removePhotos is defined and form.removePhotos|length > 0 %}
+                            <p class="field__label">{{ 'publish.photos.current'|trans }}</p>
+                            <ul class="photo-grid photo-grid--current">
+                                {% for choice in form.removePhotos %}
+                                    {% set image = images[choice.vars.value] %}
+                                    <li class="photo">
+                                        <img src="{{ asset('uploads/listings/' ~ image.filename) }}" alt="" width="320" height="240" loading="lazy">
+                                        {% if image.main %}<span class="badge photo__main">{{ 'publish.photos.main'|trans }}</span>{% endif %}
+                                        <label class="photo__remove" for="{{ choice.vars.id }}">
+                                            {{ form_widget(choice) }}
+                                            <span>{{ 'publish.photos.remove'|trans }}</span>
+                                        </label>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            {{ form_errors(form.removePhotos) }}
+                        {% endif %}
+                        <div class="dropzone{{ form.photos.vars.errors|length > 0 ? ' dropzone--invalid' }}" data-dropzone>
+                            {{ form_widget(form.photos, {attr: {class: 'dropzone__input', 'data-photo-input': '', 'aria-describedby': 'publish-photos-help'}}) }}
+                            <div class="dropzone__content">
+                                {{ ux_icon('mdi:image-plus-outline', {class: 'dropzone__icon', 'aria-hidden': 'true'}) }}
+                                <p class="dropzone__text">{{ 'publish.photos.drop'|trans }} <span class="dropzone__browse">{{ 'publish.photos.browse'|trans }}</span></p>
+                                <p class="dropzone__help" id="publish-photos-help">{{ 'publish.photos.help'|trans }}</p>
+                            </div>
+                        </div>
+                        {{ form_errors(form.photos) }}
+                        <p class="dropzone__count" data-photo-count data-one="{{ 'publish.photos.count_one'|trans }}" data-many="{{ 'publish.photos.count_many'|trans }}" aria-live="polite" hidden></p>
+                        <ul class="photo-grid" data-photo-grid data-main-label="{{ 'publish.photos.main'|trans }}"{% if images %} data-has-photos{% endif %}></ul>
+                    </section>
+
+                    {# 4. Price and place #}
+                    <section class="form-section" aria-labelledby="section-price">
+                        <h2 class="form-section__title" id="section-price">{{ 'publish.section.price'|trans }}</h2>
+                        <div class="form-grid">
+                            {{ form_row(form.price) }}
+                            {{ form_row(form.region) }}
+                            {{ form_row(form.city) }}
+                        </div>
+                    </section>
+
+                    {# 5. Description and contact #}
+                    <section class="form-section" aria-labelledby="section-description">
+                        <h2 class="form-section__title" id="section-description">{{ 'publish.section.description'|trans }}</h2>
+                        <div class="form-grid">
+                            <div class="form-grid__wide">{{ form_row(form.title) }}</div>
+                            <div class="form-grid__wide">{{ form_row(form.description) }}</div>
+                            {{ form_row(form.contactPhone) }}
+
+                            <div class="field">
+                                <span class="field__label">{{ 'publish.seller_type'|trans }}</span>
+                                <p class="field__static">{{ seller_type|trans }}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="form-actions">
+                        <p class="form-actions__note">{{ 'publish.review_note'|trans }}</p>
+                        <div class="form-actions__buttons">
+                            {# The draft is saved whatever the browser thinks of the empty fields: the server checks them. #}
+                            {% if not listing or listing.status.value == 'draft' %}
+                                {{ form_widget(form.saveDraft, {attr: {formnovalidate: 'formnovalidate'}}) }}
+                            {% else %}
+                                {{ form_widget(form.saveDraft) }}
+                            {% endif %}
+                            {% if form.send is defined %}{{ form_widget(form.send) }}{% endif %}
+                        </div>
+                    </div>
+                {{ form_end(form) }}
+
+                <aside class="publish-aside" aria-labelledby="tips-title">
+                    <h2 class="publish-aside__title" id="tips-title">{{ 'publish.tips.title'|trans }}</h2>
+                    <ul class="tips">
+                        <li class="tips__item">{{ ux_icon('mdi:check', {'aria-hidden': 'true'}) }}<span>{{ 'publish.tips.photos'|trans }}</span></li>
+                        <li class="tips__item">{{ ux_icon('mdi:check', {'aria-hidden': 'true'}) }}<span>{{ 'publish.tips.figures'|trans }}</span></li>
+                        <li class="tips__item">{{ ux_icon('mdi:check', {'aria-hidden': 'true'}) }}<span>{{ 'publish.tips.history'|trans }}</span></li>
+                        <li class="tips__item">{{ ux_icon('mdi:check', {'aria-hidden': 'true'}) }}<span>{{ 'publish.tips.price'|trans }}</span></li>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+    </section>
+{% endblock %}

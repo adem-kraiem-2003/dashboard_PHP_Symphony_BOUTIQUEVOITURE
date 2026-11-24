@@ -1,0 +1,37 @@
+
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> AUTOVISION hero media ###
+# Temporary dev version of the hero video: it shows recognisable real car designs and emblems.
+# Never commit or deploy it. Remove this block when the final, cleared assets are delivered.
+/public/media/hero/*.mp4
+/public/media/hero/*.webm
+/public/media/hero/*.jpg
+/public/media/hero/*.webp
+/public/media/hero/frames/
+# Sample listing photos from the Google Stitch mock-up (App\Demo\HomepageDemo): deleted in Phase 6.
+/public/media/demo/
+###< AUTOVISION hero media ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+###> AUTOVISION uploads ###
+# Listing photos (written by the fixtures now, by the upload form from Phase 4). Never committed.
+/public/uploads/
+###< AUTOVISION uploads ###

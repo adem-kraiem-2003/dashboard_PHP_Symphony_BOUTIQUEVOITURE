@@ -1,0 +1,65 @@
+/*
+ * The help centre: groups of questions that open and close (<details>, no JavaScript needed).
+ * Loaded by assets/help.js.
+ */
+
+.help__inner {
+    max-width: 52rem;
+}
+
+.faq {
+    margin-top: 2.5rem;
+}
+
+.faq__title {
+    margin-bottom: 0.5rem;
+    color: var(--av-red-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-stretch: 110%;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.faq__item {
+    border-bottom: 1px solid var(--av-steel);
+}
+
+.faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    cursor: pointer;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-stretch: 108%;
+    list-style: none;
+}
+
+.faq__question::-webkit-details-marker {
+    display: none;
+}
+
+.faq__question:hover {
+    color: var(--av-silver);
+}
+
+.faq__icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: none;
+    color: var(--av-mist);
+    transition: transform 0.3s var(--av-ease-out);
+}
+
+.faq__item[open] .faq__icon {
+    transform: rotate(180deg);
+}
+
+.faq__answer {
+    max-width: 62ch;
+    padding-bottom: 1.25rem;
+    color: var(--av-silver);
+}

@@ -1,0 +1,28 @@
+{# Manifesto: the words light up as the visitor scrolls (assets/home/manifesto.js). #}
+{% set pillars = [
+    {icon: 'mdi:shield-check-outline', key: 'checked'},
+    {icon: 'mdi:cash-check', key: 'price'},
+    {icon: 'mdi:message-text-outline', key: 'contact'},
+] %}
+<section class="section manifesto" id="plateforme" data-manifesto aria-labelledby="manifesto-title">
+    <div class="section__inner">
+        <h2 class="eyebrow" id="manifesto-title">{{ 'home.manifesto.eyebrow'|trans }}</h2>
+        <p class="manifesto__text" data-manifesto-text>
+            <span aria-hidden="true">« </span>
+            {%- for word in ('home.manifesto.text'|trans)|split(' ') -%}
+                <span class="manifesto__word" data-word>{{ word }}</span>{{ not loop.last ? ' ' }}
+            {%- endfor -%}
+            <span aria-hidden="true"> »</span>
+        </p>
+
+        <ul class="pillars">
+            {% for pillar in pillars %}
+                <li class="pillar">
+                    {{ ux_icon(pillar.icon, {class: 'pillar__icon', 'aria-hidden': 'true'}) }}
+                    <h3 class="pillar__title">{{ ('home.manifesto.pillars.' ~ pillar.key ~ '_title')|trans }}</h3>
+                    <p class="pillar__text">{{ ('home.manifesto.pillars.' ~ pillar.key ~ '_text')|trans }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>

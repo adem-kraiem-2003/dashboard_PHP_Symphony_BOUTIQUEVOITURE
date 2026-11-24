@@ -1,0 +1,8 @@
+{# One question of the help centre. Expects "question" and "answer": translation keys. #}
+<details class="faq__item">
+    <summary class="faq__question">
+        <span>{{ question|trans }}</span>
+        {{ ux_icon('mdi:chevron-down', {class: 'faq__icon', 'aria-hidden': 'true'}) }}
+    </summary>
+    <p class="faq__answer">{{ answer|trans }}</p>
+</details>

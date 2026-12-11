@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commandes | AUTOVISION{% endblock %}
+
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_admin_nav.html.twig', {current: 'admin_orders'}) }}
+            <div class="space__content">
+                <p class="eyebrow">Administration</p>
+                <h1 class="section-heading__title">Commandes</h1>
+                <div class="admin-table-wrap">
+                    <table class="data-table admin-orders-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Véhicule</th>
+                                <th scope="col">Client</th>
+                                <th scope="col">Date et heure</th>
+                                <th scope="col">Statut</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td data-label="Véhicule">
+                                        <a class="admin-table__primary" href="{{ path('admin_order_show', {id: order.id}) }}">{{ order.listing.title }}</a>
+                                    </td>
+                                    <td data-label="Client">
+                                        <span class="admin-table__primary">{{ order.buyer.fullName }}</span>
+                                        <span class="admin-table__secondary">{{ order.buyer.email }}</span>
+                                    </td>
+                                    <td data-label="Date et heure">{{ order.createdAt|date('d/m/Y à H:i') }}</td>
+                                    <td data-label="Statut">
+                                        <span class="status status--{{ order.status }}">{{ order.status == 'pending' ? 'En attente' : (order.status == 'accepted' ? 'Acceptée' : 'Annulée') }}</span>
+                                    </td>
+                                    <td data-label="Actions">
+                                        {% if order.status == 'pending' %}
+                                            <div class="admin-table__actions">
+                                                {% for status, label in {accepted: 'Accepter', cancelled: 'Annuler'} %}
+                                                    <form method="post" action="{{ path('admin_order_process', {id: order.id}) }}">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('order-' ~ order.id) }}">
+                                                        <input type="hidden" name="status" value="{{ status }}">
+                                                        <button class="button button--small{{ status == 'cancelled' ? ' button--outline' }}" type="submit">{{ label }}</button>
+                                                    </form>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <span class="admin-table__note">Aucune action requise</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr><td class="admin-table__empty" colspan="5">Aucune commande reçue.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

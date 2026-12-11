@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ listing.id ? 'Modifier une voiture' : 'Ajouter une voiture' }} | AUTOVISION{% endblock %}
+
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_admin_nav.html.twig', {current: 'admin_cars'}) }}
+            <div class="space__content">
+                <div class="admin-page-heading admin-page-heading--form">
+                    <div>
+                        <p class="eyebrow">Voitures / Formulaire</p>
+                        <h1 class="section-heading__title">{{ listing.id ? 'Modifier une voiture' : 'Ajouter une voiture' }}</h1>
+                    </div>
+                    <a class="button button--outline" href="{{ path('admin_cars') }}">Annuler</a>
+                </div>
+                {{ form_start(form, {attr: {class: 'admin-form car-form'}}) }}
+                    {{ form_errors(form) }}
+                    <div class="car-form__grid">
+                        {{ form_row(form.carModel) }}
+                        {{ form_row(form.title) }}
+                        <div class="car-form__full">{{ form_row(form.description) }}</div>
+                        {{ form_row(form.price) }}
+                        {{ form_row(form.year) }}
+                        {{ form_row(form.mileage) }}
+                        {{ form_row(form.fuelType) }}
+                        {{ form_row(form.transmission) }}
+                        {{ form_row(form.bodyType) }}
+                        {{ form_row(form.condition) }}
+                        {{ form_row(form.region) }}
+                        {{ form_row(form.city) }}
+                        {{ form_row(form.contactPhone) }}
+                        <div class="car-form__full">{{ form_row(form.photo) }}</div>
+                    </div>
+                    <div class="car-form__actions">
+                        <a class="button button--outline" href="{{ path('admin_cars') }}">Annuler</a>
+                        {{ form_widget(form.save, {attr: {class: 'button'}}) }}
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}

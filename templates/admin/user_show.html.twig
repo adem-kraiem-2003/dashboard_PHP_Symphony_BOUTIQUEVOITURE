@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ user.fullName }} | AUTOVISION{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_admin_nav.html.twig', {current: 'admin_users'}) }}
+            <div class="space__content">
+                <p><a class="text-link admin-back-link" href="{{ path('admin_users') }}">← Retour aux clients</a></p>
+                <p class="eyebrow">Administration · Client</p>
+                <h1 class="section-heading__title admin-detail-title">{{ user.fullName }}</h1>
+
+                <section class="panel admin-user-info" aria-label="Informations du client">
+                    <h2 class="panel__title">Informations</h2>
+                    <dl class="admin-user-info__grid">
+                        <div><dt>Adresse e-mail</dt><dd><a href="mailto:{{ user.email }}">{{ user.email }}</a></dd></div>
+                        <div><dt>Téléphone</dt><dd>{{ user.phone ?: 'Non renseigné' }}</dd></div>
+                        <div><dt>Statut</dt><dd><span class="status {{ user.active ? 'status--published' : 'status--suspended' }}">{{ user.active ? 'Actif' : 'Désactivé' }}</span></dd></div>
+                        <div><dt>Date et heure d'inscription</dt><dd>{{ user.createdAt|date('d/m/Y à H:i') }}</dd></div>
+                    </dl>
+                </section>
+
+                <h2 class="admin-section-title">Commandes du client</h2>
+                <ul class="admin-user-orders">
+                    {% for order in orders %}
+                        <li>
+                            <div>
+                                <h3 class="admin-car-card__title">
+                                    <a href="{{ path('admin_order_show', {id: order.id}) }}">{{ order.listing.title }}</a>
+                                </h3>
+                                <p class="admin-table__secondary">{{ order.createdAt|date('d/m/Y H:i') }}</p>
+                            </div>
+                            <span class="status status--{{ order.status }}">{{ order.status == 'pending' ? 'En attente' : (order.status == 'accepted' ? 'Acceptée' : 'Annulée') }}</span>
+                        </li>
+                    {% else %}
+                        <li class="empty-state"><p>Ce client n’a pas encore de commande.</p></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </section>
+{% endblock %}

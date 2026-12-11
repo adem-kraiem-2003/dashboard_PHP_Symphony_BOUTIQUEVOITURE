@@ -2,20 +2,19 @@
 
 ## 1. Conventions de code
 
+Le code est au **niveau du cours** (décision 10 de `ARCHITECTURE.md`) : un contrôleur, un repository, une entité Doctrine, un gabarit Twig. Modèle à suivre : `GUIDE_DE_LECTURE.md`.
+
 | Sujet | Règle |
 |---|---|
-| Langage | Code, noms de classes, commentaires et messages de commit **en anglais** ; interface utilisateur, traductions et documentation **en français** |
-| Style | PSR-12, `declare(strict_types=1);` dans chaque fichier PHP, types de paramètres et de retour partout |
-| Noms | Explicites, sans abréviation obscure (`ListingModerationService`, pas `LMS`) |
-| Classes | `final` par défaut pour les services, validateurs et exceptions ; une entité n'est jamais `final` (proxys Doctrine) |
-| Contrôleurs | Fins : valider l'entrée, appeler un service, choisir la réponse. Aucune règle métier |
-| Entités | Gardiennes de leurs invariants (constructeur valide, méthodes de domaine) ; pas de logique d'infrastructure |
-| Services | Une responsabilité, dépendances injectées par le constructeur |
-| Style | **Hybride** (ADR-023) : modèle complet, fonctionnalités dans le style du cours (contrôleur + dépôt + `FormType` + Twig). Modèle à suivre et règles : `GUIDE_DE_LECTURE.md` §5 |
-| Formulaires | Une classe `FormType` par formulaire, remplissant un petit objet de saisie, pas l'entité (ADR-015) |
-| Duplication | Une aide partagée courte quand la même règle sert à plusieurs endroits (`Slug`). Une petite répétition lisible vaut mieux qu'une abstraction : pas de trait ni de classe générique pour 5 lignes |
-| Dates | Toujours UTC en base et en code ; fuseau d'affichage uniquement dans Twig |
-| Code incomplet | Interdit sans signalement : un `TODO` doit renvoyer à une phase de `ROADMAP.md` |
+| Langage | Noms de classes, de méthodes et de variables en **anglais** ; commentaires, textes affichés et documentation en **français** |
+| Style | `declare(strict_types=1);` dans chaque fichier PHP, types de paramètres et de retour |
+| Contrôleurs | Une classe par thème ; ils lisent un repository, vérifient les droits (`if` + `createAccessDeniedException()`), appellent `render()` ou redirigent |
+| Entités | Attributs `#[ORM\...]` et `#[Assert\...]` (messages de validation en français, dans l'entité) ; propriétés `?type = null` |
+| Formulaires | Les champs Symfony sont déclarés dans les contrôleurs ; les champs temporaires (mot de passe en clair, photos) ne sont pas enregistrés dans l'entité |
+| Textes | Écrits directement dans Twig ou dans le contrôleur (messages flash) ; pas de fichiers de traduction |
+| Nouveauté | Pas de service, de voter, d'exception métier ni de classe de saisie sans en parler avant : une petite répétition lisible vaut mieux qu'une abstraction |
+| Dates | Stockées en UTC ; fuseau d'affichage uniquement dans Twig |
+| Code incomplet | Interdit sans signalement : ce qui n'est pas fait est écrit dans `ROADMAP.md` |
 
 ## 2. Poste de développement (Windows)
 
@@ -78,13 +77,11 @@ Ne jamais mettre de mot de passe réel dans `.env`, dans un test ou dans la docu
 ```powershell
 composer install
 php -d upload_max_filesize=12M -d post_max_size=64M -d memory_limit=256M -S 127.0.0.1:8010 -t public   # serveur de développement
+php bin/console lint:twig templates
 php bin/console lint:container
-php bin/console lint:yaml config translations
 php bin/console doctrine:schema:validate
 php bin/console doctrine:migrations:migrate -n
 php bin/console doctrine:fixtures:load -n   # EFFACE la base de dev
-php bin/phpunit --testsuite unit
-php bin/phpunit                              # unit + integration (MySQL requis)
 ```
 
 ### 2.5 Médias de la page d'accueil (hors git)
@@ -106,17 +103,9 @@ Il sert correctement les fichiers d'AssetMapper.
 
 ### 2.6 Comptes de développement (fixtures)
 
-Cinq comptes sont créés par `AppFixtures` : `admin@`, `moderator@`, `seller@`, `buyer@`, `dealer@` + `autovision.test`. Ils partagent le mot de passe défini par la constante `AppFixtures::DEV_PASSWORD`, qui ne protège qu'une base locale. Ne jamais charger les fixtures en production.
+Trois comptes sont créés par `AppFixtures` : `admin@`, `seller@` et `buyer@` + `autovision.test`. Le mot de passe du compte administrateur est défini par la constante `AppFixtures::DEV_PASSWORD`. Les annonces et commandes de démonstration sont également ajoutées au premier chargement. Les fixtures ne sont pas destinées à la production.
 
-`admin@` ouvre toute l'administration (`/admin`, dont la liste des comptes) ; `moderator@` ouvre `/admin` sans la liste des comptes ; `dealer@` ouvre l'espace pro. Après une série d'essais dans le navigateur (annonces publiées ou refusées, comptes désactivés), `doctrine:fixtures:load -n` remet la base de départ.
-
-Les fixtures créent aussi 18 annonces (12 publiées) et **copient six photos de démonstration** de `public/media/demo/` vers `public/uploads/listings/` (dossier ignoré par git). Sans ces photos de démonstration, les annonces s'affichent sans image.
-
-Recharger les données (efface la base de développement) :
-
-```powershell
-php bin/console doctrine:fixtures:load -n
-```
+`admin@` ouvre l'administration (`/admin`). Utilisez `doctrine:fixtures:load --env=dev --append -n` pour ajouter les données de démonstration sans purger les données existantes.
 
 ## 3. Migrations
 
@@ -125,46 +114,41 @@ php bin/console doctrine:fixtures:load -n
 3. Appliquer (`migrate`), puis tester le retour arrière (`migrate prev`) et la réapplication.
 4. **Ne jamais modifier une migration déjà appliquée ailleurs** : en créer une nouvelle.
 5. Une migration = un changement cohérent ; les données sont migrées dans la même migration que le schéma qui les concerne.
-6. Les valeurs d'énumération étant des `VARCHAR`, en ajouter une ne demande pas de migration de schéma.
+6. Les valeurs des listes étant des `VARCHAR`, en ajouter une ne demande pas de migration de schéma.
 
-## 4. Tests
+## 4. Vérification (pas de tests automatiques)
 
-| Suite | Dossier | Base requise | Rôle |
-|---|---|---|---|
-| `unit` | `tests/Unit` | Non | Règles pures : énumérations, entités, validateurs |
-| `integration` | `tests/Integration` | `Validation/` : non ; `Persistence/` : **oui** | Mapping des contraintes, schéma réel, unicité, suppression en cascade |
+Les tests automatiques ont été retirés le 24/11/2026 pour revenir au niveau du cours ; ils existent dans l'étiquette git `v1-complete` (539 tests). On vérifie donc à la main, avec le serveur de développement et les comptes des fixtures :
 
-- Chaque test est isolé par une transaction annulée (`dama/doctrine-test-bundle`).
-- `tests/Support/ModelFactory.php` construit des entités valides en mémoire ; `tests/Integration/PersistenceTestCase.php` fournit les aides pour la base.
-- `phpunit.dist.xml` échoue sur toute dépréciation, notice ou avertissement : les corriger, ne pas les masquer.
-- Toute règle métier nouvelle arrive **avec** son test ; toute correction de bug avec un test qui l'aurait détecté.
-- Les tests fonctionnels (`tests/Functional`) font de vraies requêtes HTTP : pages, accès par rôle, formulaires, liens. `PageAccessTest` vérifie l'accès par rôle de chaque page et l'absence de lien mort ; chaque fonction a son fichier (`ListingPublishingTest`, `ListingEditTest`, `AdminTest`, `MessagingTest`...) et les aides communes sont dans `FunctionalTestCase` (client avec l'en-tête `Origin` exigé par le jeton CSRF, comptes, annonces dans un statut donné).
-- Une entité créée avant une requête n'est plus connue du gestionnaire d'entités de l'application après celle-ci (l'application est reconstruite à chaque requête) : dans un test, passer par les aides de `FunctionalTestCase` (`currentEm()`, `reload()`, `change()`), qui retrouvent l'entité par son identifiant.
+- `lint:twig`, `lint:container` et `doctrine:schema:validate` passent ;
+- parcours visiteur : accueil, catalogue avec filtres, fiche, inscription, connexion ;
+- parcours membre : consulter et commander des voitures, voir ses commandes, modifier son profil ;
+- parcours administrateur : publier, refuser avec un message, marques et modèles ;
+- contrôles d'accès : un membre reçoit **403** sur `/admin` et sur l'annonce d'un autre ; un visiteur est renvoyé à la connexion pour `/compte`.
 
 ## 5. Checklist de sécurité (à parcourir à chaque fonctionnalité)
 
-- [ ] Toute action sur une ressource passe par un **Voter** (propriétaire ou rôle), pas seulement par le masquage d'un bouton.
+- [ ] Toute action sur une ressource vérifie le **propriétaire** dans le contrôleur (`createAccessDeniedException()`), pas seulement par le masquage d'un bouton.
 - [ ] Tout formulaire et toute action qui modifie l'état est protégé par **CSRF**.
 - [ ] Les entrées sont validées côté serveur (contraintes) ; les sorties Twig sont échappées (pas de `|raw` sans justification écrite).
 - [ ] Les uploads : type MIME détecté côté serveur, liste blanche, taille et nombre limités, nom généré, ré-encodage, pas d'exécution de scripts.
 - [ ] Aucune requête SQL construite par concaténation de chaînes ; paramètres liés uniquement.
 - [ ] Les identifiants numériques d'URL ne suffisent jamais à autoriser : on vérifie le propriétaire ou la participation.
 - [ ] Les messages d'erreur n'exposent ni trace, ni chemin, ni détail SQL.
-- [ ] Aucun secret dans le dépôt (`.env.local`, `.env.test.local`, clés, mots de passe).
-- [ ] Les nouvelles routes sont couvertes par `access_control` ou un Voter.
-- [ ] Aucun lien vers une page qui n'existe pas : une fonction à venir est un `<button>` ou un `<form>` avec `data-soon`. Quand la fonction est livrée, retirer `data-soon` et le remplacer par la vraie route (test `HomeControllerTest::testPageHasNoDeadLinks`).
-- [ ] Un droit qui peut être retiré (rôle, désactivation) se vérifie à **chaque requête** : `User::isEqualTo` ferme la session d'un compte dont le rôle, le mot de passe ou l'état a changé.
-- [ ] Une action qui modifie l'état se fait en **POST** avec le jeton `csrf_token('submit')` (voir `partials/_post_button.html.twig`) ; une redirection « retour » n'accepte qu'une adresse **du même site** (`LocalRedirect::backPath`) ou un nom de route d'une liste fermée, jamais une adresse envoyée par le client.
+- [ ] Aucun secret dans le dépôt (`.env.local`, clés, mots de passe).
+- [ ] Les nouvelles routes sont couvertes par `access_control` ou par un contrôle dans le contrôleur.
+- [ ] Aucun lien vers une page qui n'existe pas (parcourir les liens de l'en-tête, du pied de page et du menu mobile).
+- [ ] Une action qui modifie l'état se fait en **POST** avec le jeton `csrf_token('submit')` (voir `partials/_post_button.html.twig`).
 - [ ] Aucune affirmation chiffrée ou commerciale (délais, nombre d'acheteurs, gratuité, commissions) sans donnée réelle confirmée par le porteur du projet.
 - [ ] Les données personnelles (email, téléphone) ne sont pas journalisées ni exposées inutilement.
 
 ## 6. Git
 
-- Une branche par phase ou fonctionnalité ; commits petits, au présent, en anglais (`Add ListingVoter`, `Fix main image promotion`).
-- Pas de commit de `vendor/`, `var/`, `.env.local`, `.env.test.local` (déjà dans `.gitignore`).
+- La version complète avant simplification est dans l'étiquette **`v1-complete`** (commit « Version complète avant simplification ») ; le travail de simplification est sur la branche `simplification`. Revenir en arrière : `git checkout v1-complete`.
+- Commits petits, au présent, en anglais (`Add listing edit form`, `Fix main image promotion`).
+- Pas de commit de `vendor/`, `var/`, `.env.local`, `public/uploads/`, `public/media/` (déjà dans `.gitignore`).
 - `composer.lock` est versionné.
-- Ajouter `public/uploads/` au `.gitignore` en Phase 4.
 
 ## 7. Définition de « terminé »
 
-Une tâche est terminée quand : le code est typé et relu ; `lint:container` et `lint:yaml` passent ; les tests (nouveaux et existants) passent sans dépréciation ; la migration éventuelle est relue et réversible ; la documentation concernée est à jour ; ce qui n'est pas fait est écrit dans `ROADMAP.md`.
+Une tâche est terminée quand : le code est typé et relu ; `lint:twig`, `lint:container` et `doctrine:schema:validate` passent ; le parcours concerné a été fait dans le navigateur ; la migration éventuelle est relue ; la documentation concernée est à jour ; ce qui n'est pas fait est écrit dans `ROADMAP.md`.

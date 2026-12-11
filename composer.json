@@ -19,7 +19,6 @@
         "symfony/form": "7.4.*",
         "symfony/framework-bundle": "7.4.*",
         "symfony/http-client": "7.4.*",
-        "symfony/rate-limiter": "7.4.*",
         "symfony/runtime": "7.4.*",
         "symfony/security-bundle": "7.4.*",
         "symfony/translation": "7.4.*",
@@ -81,11 +80,7 @@
         }
     },
     "require-dev": {
-        "dama/doctrine-test-bundle": "^8.8",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
-        "phpunit/phpunit": "^13.4",
-        "symfony/browser-kit": "7.4.*",
-        "symfony/css-selector": "7.4.*",
         "symfony/maker-bundle": "^1.68"
     }
 }

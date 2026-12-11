@@ -1,13 +1,11 @@
 {# Brands and models offered to sellers and to the search forms (administrators only). Never deleted: deactivated. #}
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ 'admin.brands_title'|trans }}{% endblock %}
+{% block title %}Marques et modèles | AUTOVISION{% endblock %}
 
 {% block head %}
     <meta name="robots" content="noindex">
 {% endblock %}
-
-{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
 
 {% block main %}
     <section class="section space">
@@ -15,49 +13,53 @@
             {{ include('partials/_admin_nav.html.twig', {current: 'admin_brands'}) }}
 
             <div class="space__content">
-                <p class="eyebrow">{{ 'admin.eyebrow'|trans }}</p>
-                <h1 class="section-heading__title">{{ 'admin.brands'|trans }}</h1>
-                <p class="section-heading__intro">{{ 'admin.brands_intro'|trans }}</p>
+                <p class="eyebrow">Administration</p>
+                <h1 class="section-heading__title">Marques et modèles</h1>
+                <p class="section-heading__intro">Les marques et modèles proposés dans le catalogue. On ne supprime rien : on désactive.</p>
 
-                <form class="panel inline-form" method="post" action="{{ path('admin_brand_create') }}">
+                <form class="panel admin-brand-create" method="post" action="{{ path('admin_brand_create') }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
-                    <div class="field">
-                        <label class="field__label" for="brand-name">{{ 'admin.brand_new'|trans }}</label>
-                        <input class="input" id="brand-name" name="name" maxlength="80" required>
+                    <h2 class="panel__title">Nouvelle marque</h2>
+                    <div class="admin-brand-create__row">
+                        <div class="field">
+                            <label class="field__label visually-hidden" for="brand-name">Nom de la marque</label>
+                            <input class="input" id="brand-name" name="name" maxlength="80" placeholder="Nom de la marque..." required>
+                        </div>
+                        <button type="submit" class="button"><span aria-hidden="true">+</span> Ajouter la marque</button>
                     </div>
-                    <button type="submit" class="button">{{ 'admin.brand_add'|trans }}</button>
                 </form>
 
                 <div class="panel-stack">
                     {% for brand in brands %}
-                        <section class="panel" aria-labelledby="brand-{{ brand.id }}">
+                        <section class="panel admin-brand-card" aria-labelledby="brand-{{ brand.id }}">
                             <div class="panel__head">
                                 <h2 class="panel__title" id="brand-{{ brand.id }}">
                                     {{ brand.name }}
-                                    <span class="status status--{{ brand.active ? 'published' : 'suspended' }}">{{ (brand.active ? 'admin.user_active' : 'admin.brand_inactive')|trans }}</span>
+                                    <span class="status status--{{ brand.active ? 'published' : 'suspended' }}">{{ brand.active ? 'Active' : 'Désactivée' }}</span>
                                 </h2>
                                 {{ include('partials/_post_button.html.twig', {id: brand.id, route: 'admin_brand_toggle', label: brand.active ? 'admin.deactivate' : 'admin.activate'}) }}
                             </div>
 
+                            <h3 class="admin-brand-card__section-title">Modèles rattachés</h3>
                             <ul class="model-list">
                                 {% for model in brand.models %}
                                     <li class="model-list__item">
                                         <span class="model-list__name">{{ model.name }}</span>
-                                        <span class="status status--{{ model.active ? 'published' : 'suspended' }}">{{ (model.active ? 'admin.user_active' : 'admin.brand_inactive')|trans }}</span>
+                                        <span class="status status--{{ model.active ? 'published' : 'suspended' }}">{{ model.active ? 'Actif' : 'Désactivé' }}</span>
                                         {{ include('partials/_post_button.html.twig', {id: model.id, route: 'admin_model_toggle', label: model.active ? 'admin.deactivate' : 'admin.activate'}) }}
                                     </li>
                                 {% else %}
-                                    <li class="data-table__note">{{ 'admin.models_none'|trans }}</li>
+                                    <li class="data-table__note">Aucun modèle pour cette marque.</li>
                                 {% endfor %}
                             </ul>
 
                             <form class="inline-form" method="post" action="{{ path('admin_model_create', {id: brand.id}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
                                 <div class="field">
-                                    <label class="field__label" for="model-name-{{ brand.id }}">{{ 'admin.model_new'|trans }}</label>
-                                    <input class="input" id="model-name-{{ brand.id }}" name="name" maxlength="80" required>
+                                    <label class="field__label" for="model-name-{{ brand.id }}">Nouveau modèle</label>
+                                    <input class="input" id="model-name-{{ brand.id }}" name="name" maxlength="80" placeholder="Nouveau modèle..." required>
                                 </div>
-                                <button type="submit" class="button button--outline">{{ 'admin.model_add'|trans }}</button>
+                                <button type="submit" class="button button--outline">Ajouter le modèle</button>
                             </form>
                         </section>
                     {% endfor %}

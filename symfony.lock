@@ -1,7 +1,4 @@
 {
-    "dama/doctrine-test-bundle": {
-        "version": "v8.8.0"
-    },
     "doctrine/deprecations": {
         "version": "1.2",
         "recipe": {
@@ -48,21 +45,6 @@
         "files": [
             "./config/packages/doctrine_migrations.yaml",
             "./migrations/.gitignore"
-        ]
-    },
-    "phpunit/phpunit": {
-        "version": "13.4",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "11.1",
-            "ref": "ca0bc067abfb40a8de1b2561b96cbfc2b833c314"
-        },
-        "files": [
-            "./.env.test",
-            "./phpunit.dist.xml",
-            "./tests/bootstrap.php",
-            "./bin/phpunit"
         ]
     },
     "symfony/asset-mapper": {

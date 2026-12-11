@@ -10,16 +10,21 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 /**
- * The sign-in page. Checking the password is done by Symfony's form_login (config/packages/security.yaml),
- * which posts to this same address; signing out is the /deconnexion address of the same file.
+ * La connexion et la déconnexion sont gérées par Symfony Security.
  */
 final class SecurityController extends AbstractController
 {
+    #[Route('/', name: 'app_home', methods: ['GET'])]
+    public function home(): Response
+    {
+        return $this->redirectToRoute('admin_cars');
+    }
+
     #[Route('/connexion', name: 'app_login', methods: ['GET', 'POST'])]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
         if ($this->getUser()) {
-            return $this->redirectToRoute('app_account');
+            return $this->redirectToRoute('admin_cars');
         }
 
         return $this->render('security/login.html.twig', [
@@ -28,16 +33,9 @@ final class SecurityController extends AbstractController
         ]);
     }
 
-    /**
-     * Only the form is drawn: choosing a new password by e-mail is not built (docs/ROADMAP.md, "Pas encore fait").
-     */
-    #[Route('/mot-de-passe-oublie', name: 'app_forgot_password', methods: ['GET'])]
-    public function forgotPassword(): Response
+    #[Route('/deconnexion', name: 'app_logout', methods: ['POST'])]
+    public function logout(): never
     {
-        if ($this->getUser()) {
-            return $this->redirectToRoute('app_account');
-        }
-
-        return $this->render('security/forgot_password.html.twig');
+        throw new \LogicException('La déconnexion est gérée par le pare-feu de sécurité.');
     }
 }

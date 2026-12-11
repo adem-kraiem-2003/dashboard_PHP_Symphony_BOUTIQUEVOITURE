@@ -21,22 +21,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         parent::__construct($registry, User::class);
     }
 
-    /**
-     * Every account, the newest first, with its dealer profile loaded at once.
-     *
-     * @return list<User>
-     */
-    public function findNewestFirst(): array
-    {
-        return array_values($this->createQueryBuilder('u')
-            ->addSelect('d')
-            ->leftJoin('u.dealerProfile', 'd')
-            ->orderBy('u.createdAt', 'DESC')
-            ->addOrderBy('u.id', 'DESC')
-            ->getQuery()
-            ->getResult());
-    }
-
     public function findOneByEmail(string $email): ?User
     {
         return $this->findOneBy(['email' => mb_strtolower(trim($email))]);

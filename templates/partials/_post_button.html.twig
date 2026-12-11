@@ -4,8 +4,8 @@
     confirm (translation key of a question asked before sending: assets/space.js),
     fields (more hidden fields to send: {name: value}).
 #}
-<form class="item__action" method="post" action="{{ path(route, {id: id}) }}"{% if confirm is defined %} data-confirm="{{ confirm|trans }}"{% endif %}>
+<form class="item__action" method="post" action="{{ path(route, {id: id}) }}"{% if confirm is defined %} data-confirm="{{ confirm }}"{% endif %}>
     <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
     {% for name, value in fields|default({}) %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-    <button type="submit" class="button{{ primary|default(false) ? '' : ' button--outline' }} button--small">{{ label|trans }}</button>
+    <button type="submit" class="button{{ primary|default(false) ? '' : ' button--outline' }} button--small">{{ label }}</button>
 </form>

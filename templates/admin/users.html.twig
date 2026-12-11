@@ -1,87 +1,58 @@
-{# Accounts of the site (administrators only). A disabled account cannot sign in and its listings are hidden. #}
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ 'admin.users_title'|trans }}{% endblock %}
+{% block title %}Gestion des clients | AUTOVISION{% endblock %}
 
-{% block head %}
-    <meta name="robots" content="noindex">
-{% endblock %}
-
-{% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
-
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block main %}
     <section class="section space">
         <div class="section__inner space__layout">
             {{ include('partials/_admin_nav.html.twig', {current: 'admin_users'}) }}
-
             <div class="space__content">
-                <p class="eyebrow">{{ 'admin.eyebrow'|trans }}</p>
-                <h1 class="section-heading__title">{{ 'admin.users'|trans }}</h1>
-                <p class="section-heading__intro">{{ 'admin.users_intro'|trans }}</p>
-
-                <div class="table-wrap">
-                    <table class="data-table">
+                <p class="eyebrow">Administration</p>
+                <h1 class="section-heading__title">Clients</h1>
+                <div class="admin-table-wrap">
+                    <table class="data-table admin-users-table">
                         <thead>
                             <tr>
-                                <th scope="col">{{ 'admin.user_name'|trans }}</th>
-                                <th scope="col">{{ 'admin.user_email'|trans }}</th>
-                                <th scope="col">{{ 'admin.user_role'|trans }}</th>
-                                <th scope="col">{{ 'admin.user_joined'|trans }}</th>
-                                <th scope="col">{{ 'admin.user_status'|trans }}</th>
-                                <th scope="col">{{ 'admin.user_actions'|trans }}</th>
+                                <th scope="col">Nom complet</th>
+                                <th scope="col">Adresse e-mail</th>
+                                <th scope="col">Date d'inscription</th>
+                                <th scope="col">Statut du compte</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for user in users %}
                                 <tr>
-                                    <td data-label="{{ 'admin.user_name'|trans }}">
-                                        <strong>{{ user.dealerProfile ? user.dealerProfile.companyName : user.fullName }}</strong>
-                                        {% if user.dealerProfile %}<br><span class="data-table__note">{{ user.fullName }}</span>{% endif %}
+                                    <td data-label="Nom complet">
+                                        <a class="admin-table__primary" href="{{ path('admin_user_show', {id: user.id}) }}">{{ user.fullName }}</a>
                                     </td>
-                                    <td data-label="{{ 'admin.user_email'|trans }}">{{ user.email }}</td>
-                                    <td data-label="{{ 'admin.user_role'|trans }}">
-                                        {% if 'ROLE_ADMIN' in user.roles %}{{ 'admin.role.admin'|trans }}
-                                        {% elseif 'ROLE_MODERATOR' in user.roles %}{{ 'admin.role.moderator'|trans }}
-                                        {% elseif user.dealerProfile %}{{ 'admin.role.dealer'|trans }}
-                                        {% else %}{{ 'admin.role.user'|trans }}{% endif %}
+                                    <td data-label="Adresse e-mail">{{ user.email }}</td>
+                                    <td data-label="Date d'inscription">{{ user.createdAt|date('d/m/Y') }}</td>
+                                    <td data-label="Statut du compte">
+                                        <span class="status {{ user.active ? 'status--published' : 'status--suspended' }}">{{ user.active ? 'Actif' : 'Désactivé' }}</span>
                                     </td>
-                                    <td data-label="{{ 'admin.user_joined'|trans }}">{{ user.createdAt|date('d/m/Y') }}</td>
-                                    <td data-label="{{ 'admin.user_status'|trans }}">
-                                        {% if user.active %}
-                                            <span class="status status--published">{{ 'admin.user_active'|trans }}</span>
+                                    <td data-label="Actions">
+                                        {% if 'ROLE_ADMIN' not in user.roles %}
+                                            <div class="admin-table__actions">
+                                                <form method="post" action="{{ path('admin_user_toggle', {id: user.id}) }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                                    <button class="button button--outline button--small" type="submit">
+                                                        {{ user.active ? 'Désactiver' : 'Réactiver' }}
+                                                    </button>
+                                                </form>
+                                                <form method="post" action="{{ path('admin_user_delete', {id: user.id}) }}" data-confirm="Supprimer définitivement ce client ? Cette action est irréversible.">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                                    <button class="button button--small button--danger" type="submit">Supprimer</button>
+                                                </form>
+                                            </div>
                                         {% else %}
-                                            <span class="status status--suspended">{{ 'admin.user_disabled'|trans }}</span>
+                                            <span class="admin-table__note">—</span>
                                         {% endif %}
                                     </td>
-                                    <td data-label="{{ 'admin.user_actions'|trans }}">
-                                        <div class="item__actions">
-                                            {% if user.dealerProfile %}
-                                                {{ include('partials/_post_button.html.twig', {id: user.id, route: 'admin_user_verify', label: user.dealerProfile.verified ? 'admin.dealer_unverify' : 'admin.dealer_verify', primary: not user.dealerProfile.verified}) }}
-                                            {% endif %}
-                                            {% if user.isSameAs(app.user) %}
-                                                <span class="data-table__note">{{ 'admin.user_you'|trans }}</span>
-                                            {% else %}
-                                                {# The role: one select and one button (the stored role is the highest one the account has). #}
-                                                {% set current = 'ROLE_ADMIN' in user.roles ? 'admin' : ('ROLE_MODERATOR' in user.roles ? 'moderator' : 'user') %}
-                                                <form class="item__action role-form" method="post" action="{{ path('admin_user_role', {id: user.id}) }}">
-                                                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
-                                                    <label class="visually-hidden" for="role-{{ user.id }}">{{ 'admin.user_role_label'|trans({'%name%': user.fullName}) }}</label>
-                                                    <select class="input" id="role-{{ user.id }}" name="role">
-                                                        {% for key in roles %}
-                                                            <option value="{{ key }}"{{ key == current ? ' selected' : '' }}>{{ ('admin.role.' ~ key)|trans }}</option>
-                                                        {% endfor %}
-                                                    </select>
-                                                    <button type="submit" class="button button--outline button--small">{{ 'admin.user_role_change'|trans }}</button>
-                                                </form>
-                                                {% if user.active %}
-                                                    {{ include('partials/_post_button.html.twig', {id: user.id, route: 'admin_user_disable', label: 'admin.user_disable', confirm: 'admin.user_disable_confirm'}) }}
-                                                {% else %}
-                                                    {{ include('partials/_post_button.html.twig', {id: user.id, route: 'admin_user_enable', label: 'admin.user_enable'}) }}
-                                                {% endif %}
-                                            {% endif %}
-                                        </div>
-                                    </td>
                                 </tr>
+                            {% else %}
+                                <tr><td class="admin-table__empty" colspan="5">Aucun client enregistré.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>

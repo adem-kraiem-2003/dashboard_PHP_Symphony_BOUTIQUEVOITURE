@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande #{{ order.id }} | AUTOVISION{% endblock %}
+{% block main %}
+    <section class="section space">
+        <div class="section__inner space__layout">
+            {{ include('partials/_admin_nav.html.twig', {current: 'admin_orders'}) }}
+            <div class="space__content">
+                <p><a class="text-link admin-back-link" href="{{ path('admin_orders') }}">← Retour aux commandes</a></p>
+                <div class="admin-page-heading">
+                    <div>
+                        <p class="eyebrow">Administration · Commande #{{ order.id }}</p>
+                        <h1 class="section-heading__title">{{ order.listing.title }}</h1>
+                    </div>
+                    {% if order.status == 'pending' %}
+                        <div class="admin-detail-actions">
+                            {% for status, label in {cancelled: 'Annuler', accepted: 'Accepter'} %}
+                                <form method="post" action="{{ path('admin_order_process', {id: order.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('order-' ~ order.id) }}">
+                                    <input type="hidden" name="status" value="{{ status }}">
+                                    <button class="button{{ status == 'cancelled' ? ' button--outline' }}" type="submit">{{ label }}</button>
+                                </form>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <section class="admin-detail-grid" aria-label="Détails de la commande">
+                    <div class="panel">
+                        <h2 class="panel__title">Client</h2>
+                        <p><a href="{{ path('admin_user_show', {id: order.buyer.id}) }}">{{ order.buyer.fullName }}</a></p>
+                        <p><a href="mailto:{{ order.buyer.email }}">{{ order.buyer.email }}</a></p>
+                        {% if order.buyer.phone %}<p>{{ order.buyer.phone }}</p>{% endif %}
+                    </div>
+                    <div class="panel">
+                        <h2 class="panel__title">Voiture</h2>
+                        {% if order.listing.mainImage %}
+                            <img class="item__photo" src="{{ asset('uploads/listings/' ~ order.listing.mainImage.filename) }}" alt="" width="240" height="150">
+                        {% endif %}
+                        <p>{{ order.listing.carModel.fullName }} · {{ order.listing.year }} · {{ order.listing.city }}</p>
+                        <p>{{ order.listing.price|grouped }} TND</p>
+                        <p>Disponibilité : {{ order.listing.status == 'published' ? 'Disponible' : 'Vendue' }}</p>
+                    </div>
+                    <div class="panel">
+                        <h2 class="panel__title">Commande</h2>
+                        <p>Créée le {{ order.createdAt|date('d/m/Y à H:i') }}</p>
+                        <p>Statut :
+                            <span class="status status--{{ order.status }}">{{ order.status == 'pending' ? 'En attente' : (order.status == 'accepted' ? 'Acceptée' : 'Annulée') }}</span>
+                        </p>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </section>
+{% endblock %}

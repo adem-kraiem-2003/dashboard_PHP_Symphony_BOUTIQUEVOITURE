@@ -1,8 +1,6 @@
 framework:
+    # Le site est en français. Les textes sont écrits directement dans les gabarits Twig ;
+    # ce réglage sert aux messages de Symfony (validation, formulaires) qui existent déjà en français.
     default_locale: fr
-    # Only French ships at launch; other locales are added later without touching domain code.
-    enabled_locales: ['fr']
     translator:
-        default_path: '%kernel.project_dir%/translations'
         fallbacks: ['fr']
-        providers:

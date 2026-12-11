@@ -1,12 +1,11 @@
 /*
- * Entry point of the member's pages and of the back office (side navigation, panels, lists, tables).
- * listings.css provides the grid and cards of the favourites page.
+ * Entry point for the back office: side navigation, panels, lists and tables.
  */
-import './styles/listings.css';
 import './styles/space.css';
+import './styles/stitch-admin.css';
 
 /*
- * A form with data-confirm asks its question before it is sent (delete a draft, mark a listing sold).
+ * A form with data-confirm asks its question before it is sent.
  * Without JavaScript the form is simply sent.
  */
 document.addEventListener('submit', (event) => {

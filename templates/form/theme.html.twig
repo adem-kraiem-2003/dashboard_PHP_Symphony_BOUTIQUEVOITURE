@@ -36,7 +36,7 @@
     {{- parent() -}}
 {%- endblock textarea_widget %}
 
-{# Radio buttons drawn as side-by-side cards (assets/styles/publish.css). The label can be an enum: |trans handles both. #}
+{# Radio buttons use a plain text label. #}
 {% block choice_widget_expanded -%}
     <div class="choice-group" {{ block('widget_container_attributes') }}>
         {%- for child in form %}

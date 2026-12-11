@@ -3,49 +3,44 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}{{ 'site.name'|trans }}{% endblock %}</title>
-        <meta name="description" content="{% block description %}{{ 'site.description'|trans }}{% endblock %}">
-        {# The address of the page without its filters, for search engines. An error page has no route: no address. #}
-        {% set route = app.request.attributes.get('_route') %}
-        {% if route and not (route starts with '_') %}
-            {% set address = url(route, app.request.attributes.get('_route_params')) %}
-            <link rel="canonical" href="{{ address }}">
-            <meta property="og:url" content="{{ address }}">
-        {% endif %}
-        <meta property="og:site_name" content="{{ 'site.name'|trans }}">
-        <meta property="og:locale" content="fr_TN">
-        <meta property="og:type" content="website">
-        <meta property="og:title" content="{{ block('title') }}">
-        <meta property="og:description" content="{{ block('description') }}">
-        <meta name="theme-color" content="#0b0b0d">
+        <meta name="robots" content="noindex, nofollow">
         <meta name="color-scheme" content="dark">
-        {# No favicon until the official logo is delivered: avoids a request that would 404. #}
+        <meta name="theme-color" content="#0b0b0d">
+        <title>{% block title %}Administration | AUTOVISION{% endblock %}</title>
         <link rel="icon" href="data:,">
-        {# Lets CSS hide what JavaScript animates in, so nothing flashes before the animation starts. #}
-        <script>document.documentElement.classList.add('js');</script>
         <link rel="preload" href="{{ asset('fonts/archivo-latin-wdth-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
         {% block head %}{% endblock %}
         {% block stylesheets %}{% endblock %}
         {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
+            {% block importmap %}{{ importmap(['app', 'space']) }}{% endblock %}
         {% endblock %}
     </head>
-    <body>
-        <a class="skip-link" href="#contenu">{{ 'site.skip'|trans }}</a>
+    <body class="{% block body_class %}{% endblock %}">
+        <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-        {# The homepage lays the header over its hero; other pages get a solid header. #}
-        {{ include('partials/_site_header.html.twig', {overlay: block('header_overlay') is defined and block('header_overlay') is not empty}) }}
+        <header class="admin-header">
+            <div class="admin-header__inner">
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="admin-header__brand" href="{{ path('admin_cars') }}">
+                        <span>AUTOVISION</span>
+                        <span class="admin-header__label">Administration</span>
+                    </a>
+                    <form method="post" action="{{ path('app_logout') }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                        <button class="button button--outline button--small" type="submit">Déconnexion</button>
+                    </form>
+                {% else %}
+                    <span class="admin-header__brand">
+                        <span>AUTOVISION</span>
+                        <span class="admin-header__label">Administration</span>
+                    </span>
+                {% endif %}
+            </div>
+        </header>
 
         <main id="contenu">
-            {# Messages are read only when there can be some: reading them starts a session. #}
             {% if app.user or app.request.hasPreviousSession %}{{ include('partials/_flashes.html.twig') }}{% endif %}
             {% block main %}{% endblock %}
         </main>
-
-        {{ include('partials/_site_footer.html.twig') }}
-        {{ include('partials/_mobile_nav.html.twig') }}
-
-        {# Announces "coming soon" messages for features that are not built yet (assets/app.js). #}
-        <div class="toast" data-toast data-default-message="{{ 'site.soon'|trans }}" role="status" aria-live="polite" hidden></div>
     </body>
 </html>

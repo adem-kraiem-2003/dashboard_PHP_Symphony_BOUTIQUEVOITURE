@@ -1,26 +1,25 @@
-{# Side navigation of the back office. Expects "current": the route name of the page being shown. #}
+{# Le menu latéral de l'administration. Reçoit "current" : le nom de la route de la page affichée. #}
 {% set links = [
-    {route: 'admin_dashboard', label: 'admin.dashboard', icon: 'mdi:view-dashboard-outline'},
-    {route: 'admin_moderation', label: 'admin.moderation', icon: 'mdi:clipboard-check-outline'},
-    {route: 'admin_listings', label: 'admin.listings', icon: 'mdi:format-list-bulleted'},
-    {route: 'admin_reports', label: 'admin.reports', icon: 'mdi:flag-outline'},
+    {route: 'admin_cars', label: 'Voitures', icon: 'mdi:car-outline'},
+    {route: 'admin_orders', label: 'Commandes', icon: 'mdi:cart-outline'},
+    {route: 'admin_users', label: 'Clients', icon: 'mdi:account-multiple-outline'},
+    {route: 'admin_brands', label: 'Marques et modèles', icon: 'mdi:car-outline'},
 ] %}
-{# Managing accounts, brands and models is reserved to administrators. #}
-{% if is_granted('ROLE_ADMIN') %}
-    {% set links = links|merge([
-        {route: 'admin_users', label: 'admin.users', icon: 'mdi:account-group-outline'},
-        {route: 'admin_brands', label: 'admin.brands', icon: 'mdi:car-outline'},
-    ]) %}
-{% endif %}
-{% set links = links|merge([{route: 'app_account', label: 'admin.back_to_account', icon: 'mdi:account-outline'}]) %}
 
-<nav class="space-nav" aria-label="{{ 'admin.nav_label'|trans }}">
+<nav class="space-nav" aria-label="Navigation de l'administration">
+    <div class="space-nav__brand" aria-label="AUTOVISION Administration">
+        <span class="space-nav__brand-mark" aria-hidden="true">AV</span>
+        <span class="space-nav__brand-copy">
+            <strong>AUTOVISION</strong>
+            <small>Administration</small>
+        </span>
+    </div>
     <ul class="space-nav__list">
         {% for link in links %}
             <li>
                 <a class="space-nav__link" href="{{ path(link.route) }}"{{ link.route == current ? ' aria-current="page"' }}>
                     {{ ux_icon(link.icon, {'aria-hidden': 'true'}) }}
-                    <span>{{ link.label|trans }}</span>
+                    <span>{{ link.label }}</span>
                 </a>
             </li>
         {% endfor %}

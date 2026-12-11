@@ -34,20 +34,4 @@ class BrandRepository extends ServiceEntityRepository
             ->getResult());
     }
 
-    /**
-     * Active brands, each with its active models only, for the search forms.
-     *
-     * @return list<Brand>
-     */
-    public function findActiveWithModels(): array
-    {
-        return $this->createQueryBuilder('b')
-            ->addSelect('m')
-            ->leftJoin('b.models', 'm', 'WITH', 'm.isActive = true')
-            ->andWhere('b.isActive = true')
-            ->orderBy('b.name', 'ASC')
-            ->addOrderBy('m.name', 'ASC')
-            ->getQuery()
-            ->getResult();
-    }
 }

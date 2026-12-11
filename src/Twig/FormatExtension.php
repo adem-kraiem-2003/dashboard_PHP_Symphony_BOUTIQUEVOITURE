@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
-use App\Catalog\ReferenceCatalogue;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
-use Twig\TwigFunction;
 
 /**
  * Small helpers for the templates. Number formatting for the French interface: "520 000" for prices (TND) and mileages (km).
@@ -23,22 +21,6 @@ final class FormatExtension extends AbstractExtension
         return [
             new TwigFilter('grouped', $this->grouped(...)),
         ];
-    }
-
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('color_swatch', $this->colorSwatch(...)),
-        ];
-    }
-
-    /**
-     * The colour of a swatch for a colour name ("Rouge" gives "#c8202f"); null when the name is not in the list
-     * (a listing written before the list existed keeps its own word).
-     */
-    public function colorSwatch(?string $name): ?string
-    {
-        return null === $name ? null : (ReferenceCatalogue::COLORS[$name] ?? null);
     }
 
     public function grouped(int $value): string

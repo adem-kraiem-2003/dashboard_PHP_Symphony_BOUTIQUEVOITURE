@@ -7,43 +7,39 @@ namespace App\Catalog;
 /**
  * Brands and models commonly sold in Tunisia: the starting reference list.
  *
- * Used to seed the database (AppFixtures) and, until the catalogue reads from the database
- * (Phase 6), to fill the brand selector of the homepage search. Administrators manage the real
- * list in the Brand / CarModel tables from Phase 5 on.
+ * Used to seed the database and to fill the car form.
  */
 final class ReferenceCatalogue
 {
-    /** Budget ceilings offered by the search forms, in TND. */
-    public const BUDGET_STEPS = [75000, 150000, 250000, 400000, 700000];
-
-    /**
-     * The colours offered on the form of a listing (the name is what is stored and shown), with the colour of its
-     * swatch. Most common first.
-     *
-     * @var array<string, string> name => hexadecimal colour
-     */
-    public const COLORS = [
-        'Blanc' => '#f4f4f2',
-        'Noir' => '#111113',
-        'Gris' => '#7d7f84',
-        'Argent' => '#c3c6cb',
-        'Bleu' => '#2149b8',
-        'Rouge' => '#c8202f',
-        'Vert' => '#2f7d4f',
-        'Jaune' => '#e8c21a',
-        'Orange' => '#e87d1e',
-        'Marron' => '#6b4423',
-        'Beige' => '#d9c7a3',
-        'Bordeaux' => '#6d1a2a',
-        'Violet' => '#6a3fa0',
-        'Or' => '#c9a227',
+    public const BODY_TYPES = [
+        'sedan' => 'Berline',
+        'hatchback' => 'Citadine',
+        'suv' => 'SUV',
+        'coupe' => 'Coupé',
+        'convertible' => 'Cabriolet',
+        'station_wagon' => 'Break',
+        'minivan' => 'Monospace',
+        'pickup' => 'Pick-up',
+        'van' => 'Utilitaire',
     ];
 
-    /** The 24 governorates of Tunisia, offered as the region of a listing. */
-    public const GOVERNORATES = [
-        'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan',
-        'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'La Manouba', 'Médenine', 'Monastir', 'Nabeul',
-        'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan',
+    public const FUEL_TYPES = [
+        'petrol' => 'Essence',
+        'diesel' => 'Diesel',
+        'hybrid' => 'Hybride',
+        'plug_in_hybrid' => 'Hybride rechargeable',
+        'electric' => 'Électrique',
+        'lpg' => 'GPL',
+    ];
+
+    public const TRANSMISSIONS = [
+        'manual' => 'Manuelle',
+        'automatic' => 'Automatique',
+    ];
+
+    public const CONDITIONS = [
+        'new' => 'Neuf',
+        'used' => 'Occasion',
     ];
 
     /** @var array<string, list<string>> brand => models */
@@ -68,15 +64,4 @@ final class ReferenceCatalogue
         'Chery' => ['Tiggo 7 Pro', 'Tiggo 4 Pro', 'Arrizo 5'],
     ];
 
-    /**
-     * @return list<string> brand names, alphabetical (French collation)
-     */
-    public static function brandNames(): array
-    {
-        $names = array_keys(self::BRANDS);
-        $collator = new \Collator('fr_FR');
-        $collator->sort($names);
-
-        return $names;
-    }
 }
